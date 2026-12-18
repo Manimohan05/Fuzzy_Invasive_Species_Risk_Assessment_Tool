@@ -1,0 +1,52 @@
+/* Dark mode: Streamlit cannot switch its theme at run time, so these rules
+   override the CSS variables and the main Streamlit surfaces. */
+:root {
+    --accent: #2bb3a3;
+    --accent-hover: #4cc6b7;
+    --accent-soft: #123b38;
+    --surface: #161e2c;
+    --surface-muted: #1e293b;
+    --text: #e8edf3;
+    --text-secondary: #c3ccd8;
+    --text-muted: #8f9bad;
+    --border: #2c3a4f;
+    --border-strong: #3d4d63;
+    --info-bg: #15243a;      --info-edge: #6b9fd0;
+    --success-bg: #142a20;   --success-edge: #4fae7b;
+    --warning-bg: #2c2414;   --warning-edge: #d9ae3a;
+    --danger-bg: #2e1819;    --danger-edge: #d0615a;
+}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] { background: #0e1420 !important; }
+[data-testid="stSidebar"] { background-color: #131b28 !important; }
+.stApp p, .stApp li, .stApp label, .stApp span, .stApp strong, .stApp small, .stApp td, .stApp th,
+[data-testid="stMarkdownContainer"] { color: var(--text-secondary); }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 { color: var(--text) !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: var(--text-muted) !important; }
+[data-testid="stExpander"] details, [data-testid="stForm"], [data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+/* Inputs */
+.stApp input, .stApp textarea, [data-baseweb="select"] > div, [data-baseweb="input"] {
+    background-color: var(--surface-muted) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+/* Secondary, download and link buttons */
+[data-testid="stBaseButton-secondary"], [data-testid="stDownloadButton"] button,
+[data-testid="stLinkButton"] a:not([data-testid="stBaseButton-primary"]) {
+    background: var(--surface) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+[data-testid="stBaseButton-secondary"] *, [data-testid="stDownloadButton"] button * { color: var(--text) !important; }
+[data-testid="stBaseButton-primary"] { background: var(--accent) !important; border-color: var(--accent) !important; }
+[data-testid="stBaseButton-primary"] * { color: #07201d !important; }
+/* Code blocks (share link, citation) */
+.stApp pre, .stApp code { background: var(--surface-muted) !important; color: var(--text) !important; }
+/* Links readable on dark backgrounds */
+.stApp a, [data-testid="stSidebar"] a { color: #7cc7ee !important; }
+.risk-step.active span { color: var(--text) !important; }
+.risk-step span { color: var(--text-muted) !important; }
+/* Tables are drawn on a canvas in the light theme's colours, which CSS cannot
+   restyle; they are neutral grey, so inverting them gives a matching dark table. */
+[data-testid="stDataFrame"] { filter: invert(0.88) hue-rotate(180deg); }

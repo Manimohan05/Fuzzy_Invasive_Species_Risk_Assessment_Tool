@@ -1,0 +1,259 @@
+/* Light theme. dark.css overrides the variables and a few surfaces for dark mode. */
+:root {
+    --accent: #0f766e;
+    --accent-hover: #115e59;
+    --accent-soft: #e6f2f0;
+    --surface: #ffffff;
+    --surface-muted: #f1f5f9;
+    --text: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --info-bg: #f0f6fb;      --info-edge: #4a7fb0;
+    --success-bg: #eff7f1;   --success-edge: #2f855a;
+    --warning-bg: #fdf7ea;   --warning-edge: #c99a1a;
+    --danger-bg: #fbf0ef;    --danger-edge: #9b2c2c;
+}
+
+/* ---- Typography -------------------------------------------------------- */
+.block-container { max-width: 1120px; padding-top: 2.5rem; }
+
+h1 {
+    color: var(--text) !important;
+    font-size: 2rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+    line-height: 1.2 !important;
+    padding: 0 0 0.25rem 0 !important;
+}
+
+h2 {
+    color: var(--text) !important;
+    font-size: 1.3rem !important;
+    font-weight: 600 !important;
+    margin-top: 1.75rem !important;
+    padding-bottom: 0.5rem !important;
+    border-bottom: 1px solid var(--border);
+}
+
+h3 {
+    color: var(--text) !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+}
+
+/* Hide the anchor-link icons Streamlit adds next to headings */
+[data-testid="stHeaderActionElements"] { display: none; }
+
+/* ---- Page header -------------------------------------------------------- */
+.page-header { margin-bottom: 1.5rem; }
+.page-header .eyebrow {
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+}
+.page-header .lede {
+    color: var(--text-secondary);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    max-width: 760px;
+    margin: 0.4rem 0 0 0;
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.stButton > button, [data-testid="stDownloadButton"] button, [data-testid="stLinkButton"] a {
+    border-radius: 6px;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+[data-testid="stBaseButton-secondary"] {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+}
+[data-testid="stBaseButton-secondary"]:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--surface);
+}
+[data-testid="stBaseButton-primary"] {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+}
+[data-testid="stBaseButton-primary"]:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+[data-testid="stBaseButton-primary"] p { color: #ffffff; }
+
+/* ---- Notice cards (recommendations) ------------------------------------- */
+.info-card, .success-card, .warning-card, .danger-card {
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    margin: 0.75rem 0 1.25rem 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+.info-card    { background: var(--info-bg);    border-left-color: var(--info-edge); }
+.success-card { background: var(--success-bg); border-left-color: var(--success-edge); }
+.warning-card { background: var(--warning-bg); border-left-color: var(--warning-edge); }
+.danger-card  { background: var(--danger-bg);  border-left-color: var(--danger-edge); }
+.card-title { font-weight: 600; color: var(--text); margin-bottom: 0.4rem; }
+.info-card ul, .success-card ul, .warning-card ul, .danger-card ul { margin: 0.4rem 0 0 1.2rem; }
+
+/* ---- Result card -------------------------------------------------------- */
+.risk-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 6px solid;
+    border-radius: 8px;
+    padding: 1.5rem 1.75rem 1.25rem 1.75rem;
+    margin: 0.5rem 0 1.5rem 0;
+}
+.risk-card-eyebrow {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.risk-card-level {
+    color: var(--text);
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0.25rem 0 0.2rem 0;
+}
+.risk-card-meaning { color: var(--text-secondary); font-size: 1.02rem; }
+.risk-scale { display: flex; gap: 3px; margin-top: 1.25rem; }
+.risk-step {
+    flex: 1;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--border);
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+.risk-step span {
+    position: absolute;
+    top: 12px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.risk-step.active span { color: var(--text); font-weight: 600; }
+.risk-card-caption {
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+.risk-card-caption strong { color: var(--text-secondary); font-weight: 600; }
+
+/* ---- Factor level tiles ------------------------------------------------- */
+.result-metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+}
+.result-metric-label { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 0.25rem; }
+.result-metric-value { color: var(--text); font-size: 1.35rem; font-weight: 600; }
+
+/* ---- Home page ---------------------------------------------------------- */
+.step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.1rem 1.25rem;
+    height: 100%;
+}
+.step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 0.6rem;
+}
+.step-title { color: var(--text); font-weight: 600; margin-bottom: 0.3rem; }
+.step-text { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.55; }
+
+.plain-table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+.plain-table th {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    border-bottom: 1px solid var(--border-strong);
+    padding: 0.45rem 0.75rem;
+}
+.plain-table td {
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0.45rem 0.75rem;
+}
+.plain-table td:first-child { color: var(--text); font-weight: 500; white-space: nowrap; }
+.scale-dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-right: 0.6rem;
+}
+
+/* ---- Model selection ---------------------------------------------------- */
+.model-title { color: var(--text); font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem; }
+.tag {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+/* ---- Sidebar ------------------------------------------------------------ */
+.sidebar-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+.sidebar-summary .sidebar-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.86rem;
+    padding: 0.2rem 0;
+}
+.sidebar-summary .sidebar-row span { color: var(--text-muted); }
+.sidebar-summary .sidebar-row strong { color: var(--text); font-weight: 600; text-align: right; }
+.sidebar-footer { color: var(--text-muted); font-size: 0.75rem; line-height: 1.5; margin-top: 0.5rem; }
+
+/* ---- Expanders ---------------------------------------------------------- */
+[data-testid="stExpander"] details { border-radius: 6px; border-color: var(--border); }
+[data-testid="stExpander"] summary p { font-weight: 500; }
+
+@media (max-width: 768px) {
+    h1 { font-size: 1.6rem !important; }
+    .risk-card-level { font-size: 1.9rem; }
+    .risk-step span { display: none; }
+    .risk-step { margin-bottom: 0.25rem; }
+}

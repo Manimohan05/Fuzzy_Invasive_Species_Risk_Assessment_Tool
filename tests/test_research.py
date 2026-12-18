@@ -7,9 +7,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from analysis import weighted_kappa  # noqa: E402
-from fuzzy_model import LABEL_INDEX, LABELS, aggregate, assess, compute_dispersal  # noqa: E402
-from research import (  # noqa: E402
+from invasive_risk.analysis import weighted_kappa  # noqa: E402
+from invasive_risk.fuzzy_model import LABEL_INDEX, LABELS, aggregate, assess, compute_dispersal  # noqa: E402
+from invasive_risk.research import (  # noqa: E402
     aggregation_consistency,
     calibrate,
     dispersal_consistency,
@@ -172,14 +172,14 @@ def _experts(*vrs):
 
 
 def test_type2_single_rating_is_its_label():
-    from research import expert_type2
+    from invasive_risk.research import expert_type2
     t2 = expert_type2(_experts("Medium", "Medium"))
     assert t2["vrs"]["labels"] == ("Medium", "Medium")
     assert abs(t2["vrs"]["interval"][0] - 0.5) < 1e-6 and abs(t2["vrs"]["interval"][1] - 0.5) < 1e-6
 
 
 def test_type2_narrows_as_experts_agree():
-    from research import expert_type2
+    from invasive_risk.research import expert_type2
     width = lambda t: t["vrs"]["interval"][1] - t["vrs"]["interval"][0]  # noqa: E731
     two = expert_type2(_experts("Medium", "High"))
     five = expert_type2(_experts("Medium", "Medium", "Medium", "Medium", "High"))
@@ -191,7 +191,7 @@ def test_type2_narrows_as_experts_agree():
 
 
 def test_km_centroid_of_type1_set_is_its_centroid():
-    from research import _GRID, km_centroid, label_membership
+    from invasive_risk.research import _GRID, km_centroid, label_membership
     mf = [label_membership("High", x) for x in _GRID]
     cl, cr = km_centroid(mf, mf)
     expected = sum(x * m for x, m in zip(_GRID, mf)) / sum(mf)
@@ -225,7 +225,7 @@ def _fake_gbif(url):
 
 
 def test_invasion_history_with_fake_gbif():
-    from external import invasion_history
+    from invasive_risk.griis import invasion_history
     report, problem = invasion_history("Lantana camara", fetch=_fake_gbif, workers=1)
     assert problem is None
     assert report["countries"] == 2 and report["invasive"] == 1
@@ -235,7 +235,7 @@ def test_invasion_history_with_fake_gbif():
 
 
 def test_invasion_history_unknown_name_and_offline():
-    from external import invasion_history
+    from invasive_risk.griis import invasion_history
     assert "does not recognise" in invasion_history("Notaplantus Fakeus", fetch=_fake_gbif)[1]
 
     def offline(url):

@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
-from analysis import (
+from invasive_risk.analysis import (
     INPUT_NAMES,
     LINGUISTIC_KEYS,
     compare_models,
@@ -17,6 +17,7 @@ from analysis import (
     rows_to_csv,
     stability,
 )
+from app_pages.climate_section import climate_section
 from app_pages.common import (
     decode_assessment,
     encode_assessment,
@@ -24,13 +25,14 @@ from app_pages.common import (
     page_header,
     reset_assessment,
     risk_badge_html,
+    show_chart,
     run_assessment,
 )
-from charts import FACTORS, legend_html, membership_chart
-from fuzzy_model import LABEL_INDEX, MAIN_FACTOR_WEIGHTS, MIS_SUB_WEIGHTS, MODEL_NAMES
-from report import pdf_report
-import external
-from research import expert_envelope, expert_type2, management_options
+from invasive_risk.charts import FACTORS, legend_html, membership_chart
+from invasive_risk.fuzzy_model import LABEL_INDEX, MAIN_FACTOR_WEIGHTS, MIS_SUB_WEIGHTS, MODEL_NAMES
+from invasive_risk.pdf_report import pdf_report
+from invasive_risk import griis
+from invasive_risk.research import expert_envelope, expert_type2, management_options
 
 
 # ---------------------------------------------------------------------------
@@ -184,53 +186,40 @@ def _inputs_summary(inputs):
             """)
 
 
+_RECOMMENDATIONS = [
+    ("success-card", "Low invasiveness potential",
+     "This species shows minimal risk of becoming invasive. However:",
+     ["Continue monitoring if environmental conditions change",
+      "Review assessment if new biological data becomes available",
+      "Consider economic and ecological value for potential use"]),
+    ("warning-card", "Moderate invasiveness risk",
+     "This species warrants careful monitoring and management:",
+     ["Implement monitoring protocols in areas of introduction",
+      "Document any population changes or range expansion",
+      "Develop contingency management plans",
+      "Consider restrictions on commercial distribution"]),
+    ("danger-card", "High invasiveness risk",
+     "This species requires urgent attention and preventive action:",
+     ["Implement strict quarantine measures",
+      "Prohibit import or cultivation",
+      "If present, prioritize rapid eradication or containment",
+      "Develop comprehensive management strategy",
+      "Alert relevant environmental agencies"]),
+]
+
+
 def _recommendations(risk_idx):
     # Low covers Unlikely to Low, moderate is Medium, high is High and above,
     # matching the levels' meanings (High: "management recommended")
-    if risk_idx <= 2:
-        st.markdown("""
-        <div class="success-card">
-        <div class="card-title">Low invasiveness potential</div>
-        This species shows minimal risk of becoming invasive. However:
-        <ul>
-        <li>Continue monitoring if environmental conditions change</li>
-        <li>Review assessment if new biological data becomes available</li>
-        <li>Consider economic and ecological value for potential use</li>
-        </ul>
-        </div>
-        """, unsafe_allow_html=True)
-    elif risk_idx == 3:
-        st.markdown("""
-        <div class="warning-card">
-        <div class="card-title">Moderate invasiveness risk</div>
-        This species warrants careful monitoring and management:
-        <ul>
-        <li>Implement monitoring protocols in areas of introduction</li>
-        <li>Document any population changes or range expansion</li>
-        <li>Develop contingency management plans</li>
-        <li>Consider restrictions on commercial distribution</li>
-        </ul>
-        </div>
-        """, unsafe_allow_html=True)
-    else:
-        st.markdown("""
-        <div class="danger-card">
-        <div class="card-title">High invasiveness risk</div>
-        This species requires urgent attention and preventive action:
-        <ul>
-        <li>Implement strict quarantine measures</li>
-        <li>Prohibit import or cultivation</li>
-        <li>If present, prioritize rapid eradication or containment</li>
-        <li>Develop comprehensive management strategy</li>
-        <li>Alert relevant environmental agencies</li>
-        </ul>
-        </div>
-        """, unsafe_allow_html=True)
+    css, title, intro, actions = _RECOMMENDATIONS[0 if risk_idx <= 2 else 1 if risk_idx == 3 else 2]
+    items = "".join(f"<li>{a}</li>" for a in actions)
+    st.markdown(f'<div class="{css}"><div class="card-title">{title}</div>{intro}<ul>{items}</ul></div>',
+                unsafe_allow_html=True)
 
 
 @st.cache_data(ttl=7 * 24 * 3600, show_spinner=False)
 def _griis_datasets():
-    return external.griis_datasets()
+    return griis.griis_datasets()
 
 
 @st.cache_data(ttl=24 * 3600, show_spinner=False)
@@ -239,7 +228,7 @@ def _invasion_history(name):
         datasets = _griis_datasets()
     except OSError as e:
         return None, f"GBIF could not be reached ({e}). Try again later."
-    return external.invasion_history(name, datasets=datasets)
+    return griis.invasion_history(name, datasets=datasets)
 
 
 def _invasion_elsewhere():
@@ -297,6 +286,11 @@ def _management(inputs, res, q3):
                    f"{worse['nmd']}), the risk would rise to **{opt['if_worse']}**.")
 
 
+@st.cache_data(show_spinner=False, max_entries=256)
+def _membership_spec(factor, value, category, dark):
+    return membership_chart(factor, value, category, dark).to_dict(validate=False)
+
+
 def _calculation(res, inputs):
     mono = res.get("monotone")
     # Steps 1-3 show the paper's model; a monotone correction is step 5
@@ -325,8 +319,7 @@ def _calculation(res, inputs):
         for row in (factors[:2], factors[2:]):
             for col, f in zip(st.columns(2), row):
                 with col:
-                    st.altair_chart(membership_chart(f, inputs[FACTORS[f]["key"]], d["category"], dark),
-                                    use_container_width=True)
+                    show_chart(_membership_spec(f, inputs[FACTORS[f]["key"]], d["category"], dark))
 
         st.markdown("**2. Man's influence on spreading (MIS)**")
         if res["model"] == "III":
@@ -503,6 +496,7 @@ def render():
     _recommendations(LABEL_INDEX[risk])
     _management(inputs, res, q3)
     _invasion_elsewhere()
+    climate_section(s.species)
     _calculation(res, inputs)
     _comparison_and_sensitivity(inputs, res, q3)
     _share_and_download(inputs, res, uncertainty)

@@ -251,9 +251,54 @@ h3 {
 [data-testid="stExpander"] details { border-radius: 6px; border-color: var(--border); }
 [data-testid="stExpander"] summary p { font-weight: 500; }
 
+/* ---- Responsive layout --------------------------------------------------
+   Streamlit stacks columns below 640px. Between 640 and 1024px (tablets,
+   small laptops) rows of three or more columns are too narrow, so they wrap
+   into two per line. Below 640px spacing, type and touch targets shrink or
+   grow to suit a phone. */
+.stButton > button, [data-testid="stDownloadButton"] button { white-space: normal; line-height: 1.3; }
+.plain-table-wrap { overflow-x: auto; }
+
+@media (max-width: 1024px) {
+    .block-container { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .step-card { height: auto; }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) {
+        flex-wrap: wrap; row-gap: 0.75rem;
+    }
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) > [data-testid="stColumn"] {
+        min-width: calc(50% - 1.5rem);
+    }
+}
+
 @media (max-width: 768px) {
     h1 { font-size: 1.6rem !important; }
     .risk-card-level { font-size: 1.9rem; }
+    /* the seven labels do not fit under the scale: show only the current one */
     .risk-step span { display: none; }
-    .risk-step { margin-bottom: 0.25rem; }
+    .risk-step.active span { display: block; left: 50%; right: auto; transform: translateX(-50%); }
+    .risk-step:first-child.active span { left: 0; transform: none; }
+    .risk-step:last-child.active span { left: auto; right: 0; transform: none; }
+}
+
+@media (max-width: 640px) {
+    .block-container { padding: 1.25rem 0.9rem 2rem 0.9rem; }
+    h1 { font-size: 1.45rem !important; }
+    h2 { font-size: 1.12rem !important; margin-top: 1.25rem !important; }
+    .page-header { margin-bottom: 1rem; }
+    .page-header .lede { font-size: 0.95rem; }
+    .risk-card { padding: 1rem 1rem 0.75rem 1rem; }
+    .risk-card-level { font-size: 1.6rem; }
+    .info-card, .success-card, .warning-card, .danger-card { padding: 0.8rem 0.9rem; }
+    .info-card ul, .success-card ul, .warning-card ul, .danger-card ul { margin-left: 1rem; padding-left: 0.4rem; }
+    .result-metric { padding: 0.7rem 0.8rem; }
+    .result-metric-value { font-size: 1.15rem; }
+    .plain-table { font-size: 0.86rem; }
+    .plain-table th, .plain-table td { padding: 0.4rem 0.45rem; }
+    .plain-table td:first-child { white-space: normal; }
+    /* comfortable touch targets */
+    .stButton > button, [data-testid="stDownloadButton"] button { min-height: 44px; width: 100%; }
+    [data-testid="stMetricValue"] { font-size: 1.4rem; }
 }

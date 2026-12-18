@@ -1,423 +1,238 @@
-# Invasive Species Risk Assessment Dashboard
+# Invasive Plant Risk Assessment
 
-A comprehensive web-based assessment tool for evaluating the invasiveness potential of alien plant species using peer-reviewed fuzzy logic models.
+A web application that estimates how likely an introduced plant species is to become invasive in Sri Lanka. It implements the fuzzy linguistic models of:
 
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool)
-[![ResearchGate](https://img.shields.io/badge/ResearchGate-Paper-green)](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
-[![Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-FF4B4B?logo=streamlit)](https://streamlit.io)
+> Peiris, H.O.W., Chakraverty, S., Perera, S.S.N. and Ranwala, S.M.W. (2017). *Novel fuzzy linguistic based mathematical model to assess risk of invasive alien plant species.* Applied Soft Computing 59, 326–339. [ResearchGate](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
 
-## Overview
+You enter four measured dispersal traits and four expert ratings. The app gives a risk level on a seven-level scale, from *Unlikely* to *Extremely High*, and shows every step of the calculation.
 
-This dashboard implements scientifically validated fuzzy logic assessment models for evaluating the invasiveness risk of alien plant species. The tool combines:
+Built with Streamlit. Tested on Python 3.11.
 
-- **Biological measurements** (quantitative plant traits)
-- **Expert knowledge** (qualitative assessments)
-- **Fuzzy logic** (to handle uncertainty and imprecision in ecological data)
+---
 
-### Research Foundation
+## Contents
 
-**Publication:** Novel Fuzzy Linguistic based Mathematical model to assess risk of Invasive alien plant species
+- [Quick start](#quick-start)
+- [Using the app](#using-the-app)
+- [The model](#the-model)
+- [Implementation notes](#implementation-notes)
+- [Research findings](#research-findings)
+- [Beyond the paper](#beyond-the-paper)
+- [Using the models in Python](#using-the-models-in-python)
+- [Project structure](#project-structure)
+- [Tests](#tests)
+- [Network use and privacy](#network-use-and-privacy)
+- [Limitations](#limitations)
+- [Citation and credits](#citation-and-credits)
 
-- **Journal:** Applied Soft Computing (2017)
-- **ResearchGate Link:** [View Full Paper](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
+---
 
-## Features
-
-### Interface
-- Plain, flat design with one teal accent colour and Material icons in the navigation
-- Result card showing the risk level and its position on the seven-level scale
-- Light and dark mode
-- Works on desktop, tablet and mobile
-
-### Assessment Models
-
-**Model I — LOWA (Equal Weights)**
-- Equal weighting for all main risk factors
-- Good for baseline assessments
-- Simple and balanced approach
-
-**Model II — LWA (Expert Weights)** Recommended
-- Importance weights given by three plant-science experts (paper, Table 5). The weights are linguistic labels, not percentages:
-  - Dispersal (DIS): Very High
-  - Vegetative Reproduction Strength (VRS): Very High
-  - Seed Germination Requirement (SGR): Medium
-  - Man's Influence on Spreading (MIS): High (within it: human activities HA High, disturbances NMD Medium)
-- The quantifier (Mean, Most or At least half) is chosen automatically from the dispersal and VRS levels (paper, Section 6.3)
-- Matched the expert NRA ratings most closely of the paper's three models
-
-**Model III — Weighted MLIOWA**
-- The same Table 5 weights, turned into order-inducing values (Table 8) for the weighted majority guided linguistic IOWA operator
-- "At least half" quantifier by default (the paper's preferred choice); "Most" is available
-- Included for comparison: in the paper it rated two non-invasive species Medium where Model II gave Low
-
-### Analysis tools
-- **Step-by-step calculation** for every result: membership values, dispersal category, Hamacher intersection, weights and quantifier
-- **Membership charts**: the paper's membership functions for SF, ASR, VIA and LDD (Eqs. 2–5), the category adjustment, and your value marked
-- **All-model comparison** on the same inputs
-- **Sensitivity analysis**: how many small single-input changes would alter the result, and the risk level for every value of each input
-- **Downloads**: a PDF report, a Markdown report and a CSV of each result
-- **Shareable links**: every result has its own URL (`/results?sf=…&vrs=…&model=II`), so it can be bookmarked or sent
-- **Batch assessment**: upload a CSV of species and get Model I, II and III results for each row
-- **Validation**: add an `nra` column of known risk levels to the batch CSV to see how often each model agrees with it, and which Hamacher p fits your data best
-
-### Extensions (not in the paper, labelled as such in the app)
-- **Uncertain ratings**: give a range (e.g. VRS *Medium to Very High*) instead of one level. The app shows the lowest and highest possible risk; the headline uses the middle of each range, rounded up (precautionary).
-- **Several experts**: enter one row of ratings per expert. Each factor is combined with the LOWA operator (Mean or Most quantifier).
-- **2-tuple value**: the result as a label plus a number from −0.5 to +0.5 (Herrera–Martínez 2-tuple), e.g. *High (−0.38)*, to tell borderline results apart.
-- **Rating guide**: what each level of VRS, SGR, HA, NMD and LDD means, with examples from the paper's appendix. **This guide is a draft and needs review by a plant scientist** before it is relied on.
-- **Expert disagreement (type-2)**: with several experts, each expert's level is a triangular fuzzy set, and at every point an interval type-2 set spans the experts' mean membership ± one standard deviation (with two experts, exactly their union and intersection). Its centroid interval (Karnik–Mendel algorithm), turned back into levels with the paper's Definition 2, gives a risk range that weighs how many experts chose each level. The wider range across every rating any expert gave (the envelope of a hesitant fuzzy linguistic term set) is shown beside it.
-- **Invasion history elsewhere**: on request, looks the species up in the Global Register of Introduced and Invasive Species (GRIIS) country checklists through the public GBIF API, and reports in how many countries or regions it is recorded as introduced and as invasive. Shown as separate evidence; it does not change the risk level. Only the species name is sent to api.gbif.org.
-- **What could lower the risk**: the smallest reduction in human activity (HA) and disturbance (NMD), the factors managers can control, that reaches each lower risk level.
-- **Monotone correction** (optional, Input data → Advanced settings): see *Research findings* below.
-
-### Research tools (Model analysis page, `/analysis`)
-- **Consistency check**: raises each input one step at a time and counts how often the risk falls. The dispersal traits are scanned over a grid concentrated at the category boundaries, and all 7⁵ = 16,807 combinations of factor levels are checked, for every model, with and without the correction.
-- **Global sensitivity**: Sobol first-order and total-effect indices of the risk level (Saltelli 2010 and Jansen 1999 estimators, 95% bootstrap intervals), over the whole input space or near the current assessment.
-- **Calibration**: fits the six importance weights (Table 5) to species with a known risk level by coordinate descent, and compares them with the experts' weights on held-out species (k-fold cross-validation), using exact matches, matches within one level, mean level difference and quadratic weighted kappa.
-
-### Assessment Factors
-
-#### Dispersal Factors (Quantitative)
-Measure how effectively seeds spread:
-- **SF** — Seeds per fruit
-- **ASR** — Annual seed production per m²
-- **VIA** — Seed viability (months)
-- **LDD** — Long-distance dispersal potential (0-10 scale)
-
-#### Main Risk Factors (Linguistic)
-Assess reproductive capability and human influence:
-- **VRS** — Vegetative reproduction strength
-- **SGR** — Seed germination requirement level (enter the risk it contributes: easily met requirements → higher level)
-- **HA** — Human activity influence on spreading
-- **NMD** — Natural/man-made disturbance influence
-
-### Risk Level Classification
-
-| Risk Level | Description |
-|---|---|
-| **Unlikely** | Extremely low invasiveness potential |
-| **Very Low** | Very unlikely to become invasive |
-| **Low** | Low probability of invasion |
-| **Medium** | Moderate invasiveness risk — monitor closely |
-| **High** | High invasiveness risk — management recommended |
-| **Very High** | Very high invasiveness risk — urgent action needed |
-| **Extremely High** | Critical invasiveness risk — immediate intervention required |
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.9+
-- pip or conda package manager
-- Modern web browser
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool.git
-   cd Fuzzy_Invasive_Species_Risk_Assessment_Tool
-   ```
-
-2. **Create a virtual environment (recommended):**
-   ```bash
-   # Using conda
-   conda create -n invasive_species python=3.9
-   conda activate invasive_species
-   
-   # Or using venv
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### Running the Application
+## Quick start
 
 ```bash
+git clone https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool.git
+cd Fuzzy_Invasive_Species_Risk_Assessment_Tool
+python -m venv .venv
+.venv\Scripts\activate            # Windows; on macOS or Linux: source .venv/bin/activate
+pip install -r requirements.txt
 streamlit run invasive_risk_dashboard_app.py
 ```
 
-The application will open in your default browser at `http://localhost:8501`
+The app opens at `http://localhost:8501`. To deploy it on Streamlit Community Cloud, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## Usage Guide
+## Using the app
 
-### Step 1: Home Page
-- Review educational information about invasive species
-- Understand the assessment process
-- Learn about the different models
+An assessment takes three steps: choose a model, enter the traits, and read the result. Every page has its own address, so the browser's Back button works and pages can be bookmarked.
 
-### Step 2: Model Selection
-- Choose Model I (equal importance), Model II (expert weights, recommended) or Model III (weighted MLIOWA)
+| Page | Address | What it does |
+|---|---|---|
+| Home | `/home` | Introduction and the risk scale |
+| Model selection | `/model-selection` | Choose Model I, II (recommended) or III |
+| Input data | `/input-data` | Enter the eight inputs, as single ratings, ranges or several experts' ratings |
+| Results | `/results` | Risk level, recommended actions, the full calculation, model comparison, sensitivity, downloads |
+| Batch assessment | `/batch-assessment` | Assess a CSV of species, and check the results against known risk levels |
+| Weed risk assessment | `/weed-risk-assessment` | The Australian Weed Risk Assessment, as an independent benchmark |
+| Model analysis | `/model-analysis` | Consistency check, global sensitivity and calibration of the model |
+| Published results | `/published-results` | The results reported in the paper |
+| Contact | `/contact` | Builds a pre-filled GitHub issue (there is no mail server) |
 
-### Step 3: Input Biological Traits
-- **Species name** (optional), used on the results page and in the report
-- **Dispersal Factors:** Enter quantitative measurements
-  - Seeds per fruit (numeric input)
-  - Annual seed production per m² (numeric input)
-  - Seed viability in months (numeric input)
-  - Long-distance dispersal potential (slider 0-10)
+Each result has a shareable link, such as `/results?sf=100&asr=10000&via=12&ldd=3&vrs=Medium&sgr=Medium&ha=High&nmd=Medium&model=II`, that reopens it. You can download the result as a PDF report, a Markdown report or a CSV row.
 
-- **Main Risk Factors:** choose how the ratings are given
-  - *One rating per factor*: a slider per factor (VRS, SGR, HA, NMD). Drag both ends apart to give a range.
-  - *Several experts*: a table with one row per expert, combined with the Mean or Most quantifier
-- **Rating guide** (expander): what each level means (draft)
-- **Advanced settings** (expander): Hamacher parameter p and the Model III quantifier
+The layout adapts to phones, tablets and laptops, and there is a dark mode.
 
-### Step 4: View Results
-- **Result card** - the risk level and where it sits on the seven-level scale
-- **Factor levels** - dispersal, VRS, SGR and man's influence
-- **Input Summary** - Review your entered data
-- **Management Recommendations** - Guidance based on risk level
-- **How this result was calculated** - Every step of the calculation
-- **All models on these inputs** - Models I, II and III side by side
-- **Sensitivity analysis** - Which small input changes would change the result
-- **Download** - PDF report, Markdown report and CSV
-- **Share** - a link that reopens this result
+## The model
 
-### Batch assessment
-Use **Batch assessment** to assess many species at once. Download the template CSV, fill one row per species (labels can be full names or `U, VL, L, M, H, VH, EH`), and upload it. Rows with invalid values are listed with the reason.
+### Inputs
 
-Add an optional `nra` column with each species' known risk level (for example from a national risk assessment) and the page also shows, for each model: exact matches, matches within one level, mean level difference and bias, the species where the models disagree with your reference, and how the agreement changes with the Hamacher parameter p. This is how the model can be checked or recalibrated for species outside Sri Lanka.
+| Code | Input | Type |
+|---|---|---|
+| SF | Seeds per fruit | Number |
+| ASR | Annual seed rain per m² | Number |
+| VIA | Seed viability, in months | Number |
+| LDD | Long-distance dispersal | Score from 0 to 10 |
+| VRS | Vegetative reproduction strength | Level |
+| SGR | Seed germination requirement (enter the risk it adds: easily met requirements give a higher level) | Level |
+| HA | Spread by human activities | Level |
+| NMD | Natural and man-made disturbance | Level |
 
-## Navigation
+Levels use the paper's seven labels: Unlikely, Very Low, Low, Medium, High, Very High and Extremely High. The input page includes a rating guide that describes each level. It is a draft written for this tool, not part of the paper, and a plant scientist should review it before it is relied on.
 
-### Main Navigation (Sidebar)
-Each page has its own URL, so the browser's Back and Forward buttons work.
+### Calculation
 
-| Page | URL |
+1. **Dispersal (DIS).** SF, ASR, VIA and LDD each get a membership value (Eqs. 2–5). The species is placed in one of three dispersal categories, which adjust the memberships. The values are combined with the Hamacher t-norm (Eq. 10), and the result is mapped to a level (Definition 2).
+2. **Man's influence (MIS).** HA and NMD are combined: with the experts' weights in Models II and III, with equal weights in Model I.
+3. **Risk.** DIS, VRS, SGR and MIS are aggregated by one of three models:
+   - **Model I (LOWA):** all four factors weigh equally.
+   - **Model II (LWA), recommended:** uses importance weights from three plant-science experts (Table 5): DIS Very High, VRS Very High, SGR Medium, MIS High. The quantifier (Mean, Most or At least half) is chosen from the DIS and VRS levels (Section 6.3). In the paper, it matched Sri Lanka's National Risk Assessment (NRA) most closely.
+   - **Model III (weighted MLIOWA):** the same weights, used as order-inducing values (Table 8), with the "At least half" or "Most" quantifier.
+
+### Risk levels
+
+| Level | Meaning |
 |---|---|
-| **Home** - introduction | `/` |
-| **Model selection** | `/models` |
-| **Input data** - enter biological traits | `/inputs` |
-| **Results** | `/results` |
-| **Batch assessment** - assess and validate a CSV of species | `/batch` |
-| **Model analysis** - consistency check, global sensitivity, calibration | `/analysis` |
-| **Published results** - the paper's results and how often Model II matched the NRA | `/existing` |
-| **Contact** - contact and FAQ | `/contact` |
+| Unlikely | Extremely low invasiveness potential |
+| Very Low | Very unlikely to become invasive |
+| Low | Low probability of invasion |
+| Medium | Moderate risk: monitor closely |
+| High | High risk: management recommended |
+| Very High | Very high risk: urgent action needed |
+| Extremely High | Critical risk: immediate intervention required |
 
-The sidebar also shows the current assessment, the dark mode switch and links to the paper and the source code.
+## Implementation notes
 
-## Styling
+Where the paper is ambiguous, the tool makes these choices. They are also commented in `invasive_risk/fuzzy_model.py`.
 
-Styles are in `assets/styles.css` (light) and `assets/dark.css` (dark-mode overrides), built on CSS variables:
+- **Hamacher parameter p (Eq. 10).** The paper does not give its value. The default is 0.5, and it can be changed under Advanced settings on the input page.
+- **Dispersal categories (Section 4.2).** Category II is a subset of Category I, so it is tested first. Where Categories I and III overlap (100 ≤ SF ≤ 200 with ASR ≥ 100,000), Category I is used.
+- **Model II quantifier cases (Section 6.3).** As printed, every input that meets Case II also meets Case I, so Case II could never apply. Cases II and III are therefore tested before Case I.
+- **Model III similarity test (Definition 5).** The definition prints |ind(Iᵢ) − ind(Iⱼ)| < α. Table 8 is only reproduced with ≤, so ≤ is used.
+- **The paper's tables.** The paper does not publish each species' VRS, SGR, HA and NMD ratings, so its Tables 3 and 6 cannot be recomputed. The Published results page reproduces the reported results instead: Model II matched the NRA for 25 of the 27 test species and for 8 of the 10 validation species, and was within one level for all of them. The quadratic weighted kappa against the NRA is 0.91 for the test species and 0.84 for the validation species.
 
-- **Accent:** teal `#0f766e` (dark mode `#2bb3a3`), also set as `primaryColor` in `.streamlit/config.toml`
-- **Text:** slate `#0f172a`, `#334155`, `#64748b`
-- **Risk levels:** a green-to-red scale, from `#2f855a` (Unlikely) to `#9b2c2c` (Extremely High), used only for the result card's edge and scale marker; text stays in the text colours
+## Research findings
 
-## Contact Us & Support
+The consistency check on the Model analysis page shows that the published model is **not monotone**: a higher trait can give a lower risk.
 
-### GitHub Repository
-- **Issue Tracker:** Report bugs and request features
-- **Discussions:** Ask questions and collaborate
-- **Pull Requests:** Contribute improvements
+1. **Dispersal categories.** Each category raises the membership functions to a different power, and the categories switch at fixed thresholds. Crossing a threshold can lower the dispersal level sharply. For example, SF 200 → 201 (with ASR 10, VIA 120, LDD 0) lowers it from High to Unlikely, and VIA 120 → 121 lowers it from Medium to Unlikely. On the scan grid, the dispersal score falls at 936 SF steps, 828 ASR steps and 462 VIA steps. LDD never lowers it.
+2. **Model II quantifier switch.** Raising DIS or VRS by one level lowers the risk in 3,168 of 72,030 cases, by up to two levels. Models I and III are monotone.
 
-### ResearchGate
-- **Paper Access:** View full research publication
-- **Author Contact:** Connect with researchers
-- **Q&A:** Ask research-related questions
+**Optional monotone correction** (Input data → Advanced settings). The corrected result is the highest risk the model gives for any inputs at or below yours. It only ever raises a result, which is the precautionary choice, and it leaves already-consistent results unchanged. With the correction, the check finds no falls.
 
-### Contact Form
-The Contact page (button) has no mail server. It builds a pre-filled **public GitHub issue** from your message, which you submit on GitHub.
+## Beyond the paper
 
-## Important Links
+These additions are labelled as extensions wherever they appear in the app. None of them changes the paper's result unless you switch it on.
 
-| Link | Purpose |
-|---|---|
-| [GitHub Repository](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool.git) | Source code, issues, discussions |
-| [ResearchGate Paper](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species) | Full research publication |
-| `http://localhost:8501` | Dashboard when run locally (`streamlit run invasive_risk_dashboard_app.py`) |
+**Uncertainty and several experts**
+- **Rating ranges:** give a range, such as VRS *Medium to Very High*, to see the lowest and highest possible risk.
+- **Several experts:** each factor is combined with the LOWA operator. The disagreement between experts is shown as an interval type-2 fuzzy range (Karnik–Mendel centroid), beside the full range of every rating any expert gave.
+- **2-tuple value:** the result as a level plus an offset from −0.5 to +0.5, such as *High (−0.38)*, to tell borderline results apart.
 
-## Citation
+**Further evidence (on the results page; does not change the risk level)**
+- **Invasion history elsewhere:** in how many countries the species is recorded as introduced and as invasive, from the GRIIS country checklists on GBIF.
+- **Climate match with Sri Lanka:** the share of Sri Lanka's land whose climate falls inside the range of climates where the species is recorded. It uses GBIF records outside Sri Lanka, six WorldClim 2.1 variables at 10′ resolution, and a BIOCLIM envelope from the 1st to the 99th percentile. Pantropical invaders such as *Lantana camara* match 69–79% of Sri Lanka; temperate species such as *Ulex europaeus* match 0%.
+- **What could lower the risk:** the smallest reduction in human activity and disturbance (the factors managers can control) that reaches each lower level.
 
-If you use this tool in your research, please cite:
+**Benchmark: Australian Weed Risk Assessment**
+- The 49-question system of Pheloung, Williams and Halloy (1999), in its Hawaii-Pacific (HPWRA) form. Scores below 1 mean low risk, 1 to 6 evaluate further, and 7 or more high risk.
+- The question wording and points come from published HPWRA assessments. The other scoring rules were reconstructed from 196 published assessments, and reproduce 194 of their totals exactly:
+  - the section 3 multiplier set by the climate questions
+  - the domestication rule
+  - question 2.05 scored through 3.01
+  - half points rounded down
+- The climate questions can be filled in from the climate match.
+- Not included: the HPWRA secondary screen for the "evaluate" band, whose rules could not be confirmed. The minimum number of answers per section follows the figure usually cited from Pheloung et al., which was not checked against the original paper.
 
-```bibtex
-@article{fuzzy_invasive_2017,
-  title={Novel Fuzzy Linguistic based Mathematical model to assess risk of Invasive alien plant species},
-  journal={Applied Soft Computing},
-  year={2017}
-}
+**Model analysis**
+- **Consistency check:** the monotonicity scan described above, for every model, with and without the correction.
+- **Global sensitivity:** Sobol first-order and total-effect indices, with 95% bootstrap intervals.
+- **Calibration:** fits the six importance weights to species of known risk, and compares them with the experts' weights on held-out species (k-fold cross-validation, quadratic weighted kappa).
+- **Batch validation:** add an `nra` column of known levels to a batch CSV to measure how often each model agrees.
+
+## Using the models in Python
+
+The `invasive_risk` package has no Streamlit dependency apart from the chart module:
+
+```python
+from invasive_risk.fuzzy_model import assess
+
+result = assess(sf=100, asr=10000, via=12, ldd=3,
+                vrs="Medium", sgr="Medium", ha="High", nmd="Medium", model="II")
+print(result["risk"])            # "High"
+print(result["two_tuple"]["text"])
 ```
 
-## Technical Details
-
-### Backend
-- **Language:** Python 3.9+
-- **Core Dependencies:**
-  - Streamlit 1.50.0 - Web application framework (the app uses `st.navigation`, so older versions will not run it)
-  - fpdf2 - PDF reports
-- **Models:** Fuzzy logic operators with linguistic aggregation, in `fuzzy_model.py` (no Streamlit dependency)
-
-### Project layout
-```
-invasive_risk_dashboard_app.py   Entry point: page setup, navigation, sidebar
-app_pages/                       One module per page (home, models, inputs, results,
-                                 batch, existing, contact) and common.py (shared state,
-                                 shareable-link encoding)
-fuzzy_model.py                   Models I, II, III, the dispersal sub-model, 2-tuple,
-                                 combining experts
-analysis.py                      Comparison, sensitivity, ranges, batch CSV, validation,
-                                 weighted kappa, Markdown report
-research.py                      Consistency check, management options, Sobol indices,
-                                 calibration, expert disagreement (envelope and type-2)
-external.py                      GRIIS lookup through the GBIF API
-report.py                        PDF report
-charts.py                        Membership-function and Sobol charts (Altair)
-guidance.py                      Rating guide (draft)
-paper_data.py                    Results reported in the paper (Tables 6 and 7)
-assets/styles.css, dark.css      Styling (light theme and dark-mode overrides)
-tests/                           Unit tests and app smoke tests
-.github/workflows/tests.yml      Runs the tests on every push and pull request
-```
-
-### Frontend
-- **Framework:** Streamlit
-- **Styling:** custom CSS with CSS variables (see *Styling* above)
-- **Charts:** Altair
-
-### Architecture
-- **Multi-page application:** 8 pages, each with its own URL
-- **Session state:** inputs and results persist while you move between pages
-- **Input validation:** out-of-range values and bad CSV rows are reported with the reason
-
-## Data Flow
+## Project structure
 
 ```
-User Input (Biological Traits)
-       ↓
-Membership Function Calculation
-       ↓
-Fuzzy Aggregation (Model I, II or III)
-       ↓
-Linguistic Defuzzification
-       ↓
-Risk Level Classification
-       ↓
-Visual Results & Recommendations
+invasive_risk_dashboard_app.py    Entry point: page setup, navigation, sidebar
+app_pages/                        One module per page
+    common.py                     Shared state, shareable links, result card, chart helper
+    home.py, model_selection.py, input_data.py, results.py, batch_assessment.py,
+    weed_risk_assessment.py, model_analysis.py, published_results.py, contact.py
+    climate_section.py            Climate match section (results and WRA pages)
+invasive_risk/                    The models and all calculations
+    fuzzy_model.py                Models I, II and III, dispersal sub-model, 2-tuple, experts
+    analysis.py                   Comparison, sensitivity, ranges, batch CSV, validation, reports
+    research.py                   Consistency check, Sobol indices, calibration, type-2 experts,
+                                  management options
+    weed_risk_assessment.py       Australian WRA questions and scoring
+    climate.py                    Climate match with Sri Lanka
+    griis.py                      Invasion history from GRIIS via the GBIF API
+    pdf_report.py                 PDF report
+    charts.py                     Membership, Sobol and climate-map charts (Altair)
+    rating_guide.py               Draft rating guide
+    paper_data.py                 Results reported in the paper (Tables 6 and 7)
+data/climate_10m.npz              WorldClim 2.1 variables on 10' land cells (5 MB)
+tools/build_climate.py            Rebuilds data/climate_10m.npz from the WorldClim files
+assets/                           Stylesheets (light theme, dark mode, responsive layout)
+tests/                            Unit tests and page smoke tests
+.github/workflows/tests.yml       Runs the tests on every push and pull request
 ```
 
 ## Tests
-
-The model is tested against the paper's worked examples (Definition 2 with q = 0.62, Annona glabra under Model I, Clidemia hirta under Models II and III, Table 8's order-inducing values). The analysis helpers, the extensions, the PDF report and the charts are tested too, and `tests/test_app_smoke.py` runs every page with Streamlit's `AppTest`:
 
 ```bash
 pip install -r requirements.txt pytest
 python -m pytest tests
 ```
 
-GitHub Actions runs the same command on every push and pull request (`.github/workflows/tests.yml`).
+The tests cover:
+- the paper's worked examples: Definition 2 with q = 0.62, *Annona glabra* under Model I, *Clidemia hirta* under Models II and III, and Table 8's order-inducing values
+- the extensions, the reports and the charts
+- the Weed Risk Assessment scoring, checked against one published assessment for each combination of the climate answers
+- the climate match, with simulated GBIF responses
+- every page, rendered with Streamlit's `AppTest`
 
-## Implementation notes
+GitHub Actions runs them on every push.
 
-Where the paper is ambiguous, this tool makes the following choices (also commented in `fuzzy_model.py`):
+## Network use and privacy
 
-- **Hamacher parameter p** (Eq. 10): the paper does not state its value. The default is 0.5 and can be changed on the input page.
-- **Dispersal categories** (Section 4.2): Category II is tested before Category I because it is a subset of it. Where Categories I and III overlap (100 ≤ SF ≤ 200 with ASR ≥ 100,000), Category I is used.
-- **Model II quantifier cases** (Section 6.3): as printed, every input meeting Case II also meets Case I, so Case II could never apply. Cases II and III are therefore tested before Case I.
-- **Model III similarity test** (Definition 5): the definition prints |ind(Iᵢ) − ind(Iⱼ)| < α, but Table 8 (sup = 3, 3, 2, 4 with α = 1) is only reproduced with ≤, so ≤ is used. The weights follow the paper's worked example: each value gets Q(uᵢ/n) / Σ Q(uⱼ/n) and the weighted mean of label indices is rounded.
-- **Reproducing the paper's tables:** the paper does not publish each species' VRS, SGR, HA and NMD inputs, so Tables 3 and 6 cannot be fully recomputed. The Published results page shows the paper's reported results: Model II matched the NRA for 25 of 27 test species (Table 6) and 8 of 10 validation species (Table 7), and was within one level for all of them.
+The app works offline, except for two optional lookups on the results page, the invasion history and the climate match. Each one runs only when you click its button. It sends the species name, and for the climate match the species' GBIF key, to the public GBIF API at `api.gbif.org`. Nothing else leaves the app, and no account is needed.
 
-## Research findings
+## Limitations
 
-The consistency check (Model analysis page, and `tests/test_research.py`) shows that the published model is **not monotone**: a higher trait can give a lower risk.
+- The model was built and validated on Sri Lankan species. Using it elsewhere needs recalibration on locally assessed species; the batch validation and calibration tools are there for that.
+- It is a decision-support tool. Combine its results with expert judgement and local ecological knowledge.
+- Climate is reported as separate evidence. Making it a factor of the fuzzy model would need importance weights agreed by experts.
+- The interface is in English only.
 
-1. **Dispersal categories (Section 4.2).** Each category raises the membership functions to a different power (SF⁶ and VIA^73.5 in Category II, SF^0.5 in Category III), and the categories switch at fixed thresholds. Crossing one changes the power, so the dispersal score can fall sharply:
-   - SF 200 → 201 (with ASR 10, VIA 120, LDD 0): dispersal High → Unlikely
-   - VIA 120 → 121 months (with SF 1, ASR 10, LDD 0): Medium → Unlikely
-   - ASR 20,000 → 20,001 and 99,999 → 100,000 also lower the score
+## Citation and credits
 
-   LDD never lowers it. On the scan grid (p = 0.5) the score falls at 936 SF steps, 828 ASR steps and 462 VIA steps.
-2. **Model II quantifier choice (Section 6.3).** Raising the dispersal level or VRS by one level lowers the risk in 3,168 of the 72,030 one-level increases (about 11% of DIS and VRS steps), by up to two levels. Example: with VRS Very High and the other factors Unlikely, raising DIS from Unlikely to Very Low lowers the risk from Medium to Very Low. This also happens with the cases in the order printed in the paper (3,152 falls). With a single quantifier there are none, so the cause is the switch between quantifiers. Models I and III are monotone in all factors.
+If you use this tool, please cite the paper:
 
-**Monotone correction.** The corrected result is the highest risk the model gives for any inputs at or below the user's. This is the smallest monotone function that never falls below the published model, so it only ever raises a result, which is the precautionary choice, and it leaves already-consistent results unchanged. Inside each dispersal category box the score rises with every trait, so the maximum is at a box's top corner and at most 12 points need evaluating; for Model II, at most 49 lower DIS and VRS combinations. With the correction, the check finds no falls anywhere, and a randomised test confirms that higher inputs never give a lower risk.
+```bibtex
+@article{peiris2017fuzzy,
+  author  = {Peiris, H. O. W. and Chakraverty, S. and Perera, S. S. N. and Ranwala, S. M. W.},
+  title   = {Novel fuzzy linguistic based mathematical model to assess risk of invasive alien plant species},
+  journal = {Applied Soft Computing},
+  volume  = {59},
+  pages   = {326--339},
+  year    = {2017}
+}
+```
 
-For the paper's own reported results, quadratic weighted kappa between Model II and the NRA is 0.91 (Table 6, test) and 0.84 (Table 7, validation).
+Data and methods from other sources:
+- **Climate:** WorldClim 2.1 (Fick and Hijmans 2017, *International Journal of Climatology* 37, 4302–4315), licensed CC BY 4.0. `data/climate_10m.npz` is derived from it.
+- **Species records and checklists:** GBIF.org and the Global Register of Introduced and Invasive Species (GRIIS).
+- **Weed Risk Assessment:** Pheloung, Williams and Halloy (1999), *Journal of Environmental Management* 57, 239–251. Question wording and points are as published by the Hawaii-Pacific Weed Risk Assessment ([plantpono.org](https://plantpono.org)).
 
-### Not done yet
-
-- **Sinhala and Tamil translations**: not added. Scientific text needs a native speaker's review, not machine translation.
-- **Recalibration and use outside Sri Lanka**: needs assessed species. The calibration and validation tools are ready; the paper does not publish each species' inputs, so its 37 species cannot be used.
-- **Climate and habitat suitability**: needs climate rasters (e.g. WorldClim) and a habitat model per species; adding it as a factor would also need weights that experts have agreed. The GRIIS lookup covers the related question of whether the species has invaded elsewhere.
-- **Benchmark against the Australian Weed Risk Assessment**: needs its 49 questions answered for each species.
-- **Automatic trait retrieval**: the TRY plant trait database needs an account and a data request.
-
-## Quality Assurance
-
-- ✓ Peer-reviewed models
-- ✓ Unit tests against the paper's worked examples
-- ✓ Comprehensive error handling
-- ✓ Intuitive user interface
-- ✓ Professional design
-- ✓ Accessible to all users
-- ✓ Mobile responsive
-- ✓ Dark mode support
-
-## Contributing
-
-We welcome contributions! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is part of academic research. For licensing and usage terms, please contact the authors through the GitHub repository or ResearchGate.
-
-## Acknowledgments
-
-- **Research Foundation:** Applied Soft Computing Journal (2017)
-- **Fuzzy Logic Framework:** Expert-weighted aggregation operators
-- **User Interface:** Streamlit framework
-- **Community:** Open-source contributors and researchers
-
-## FAQ
-
-### How accurate are the assessments?
-
-In the paper, Model II matched the expert ratings of Sri Lanka's National Risk Assessment (NRA) for most of the 27 species used to build it and for most of the 10 species held back for validation. It has not been tested against field data or outside Sri Lanka. It is a decision-support tool and should be combined with expert judgment and local ecological knowledge.
-
-### Can I use this for commercial purposes?
-
-Please contact us through the GitHub repository or ResearchGate for licensing inquiries and commercial use options.
-
-### Where can I find the original research paper?
-
-Access the full paper at:
-- [ResearchGate](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
-- [GitHub Repository Documentation](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool)
-
-### How do I report a bug?
-
-Please open an issue on the [GitHub repository](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool/issues) with:
-- Clear description of the problem
-- Steps to reproduce
-- Expected vs. actual behavior
-- Screenshots (if applicable)
-
-### Can I contribute to the project?
-
-Yes! We welcome contributions. Please check the GitHub repository for contributing guidelines and open issues.
-
-## Support
-
-For support and inquiries:
-- **GitHub Issues:** [Report bugs and request features](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool/issues)
-- **GitHub Discussions:** [Ask questions and discuss ideas](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool/discussions)
-- **Contact Form:** The Contact page opens a pre-filled GitHub issue
-- **ResearchGate:** [Connect with authors](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
-
----
-
-**Version:** 1.0  
-**Last Updated:** January 2026  
-**Status:** Active Development
-
-Made with for ecological research and invasive species management.
+This project is part of academic research. For licensing and other use, contact the authors through the [GitHub repository](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool/issues).

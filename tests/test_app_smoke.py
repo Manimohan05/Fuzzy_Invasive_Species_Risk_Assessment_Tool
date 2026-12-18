@@ -10,7 +10,7 @@ sys.path.insert(0, ROOT)
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-from fuzzy_model import assess  # noqa: E402
+from invasive_risk.fuzzy_model import assess  # noqa: E402
 
 INPUTS = {"sf": 100.0, "asr": 10000.0, "via": 12.0, "ldd": 3.0,
           "vrs": "Medium", "sgr": "Medium", "ha": "High", "nmd": "Medium"}
@@ -36,8 +36,8 @@ def test_main_script_renders_home():
     assert any("Invasive alien plant species risk" in m.value for m in at.markdown)
 
 
-@pytest.mark.parametrize("name", ["home", "models", "inputs", "results", "batch", "existing", "contact",
-                                  "analysis_page"])
+@pytest.mark.parametrize("name", ["home", "model_selection", "input_data", "results", "batch_assessment",
+                                  "published_results", "contact", "model_analysis", "weed_risk_assessment"])
 def test_page_renders_empty_state(name):
     _run(AppTest.from_function(_page, args=(name,), default_timeout=60))
 
@@ -76,7 +76,7 @@ def test_results_page_bad_link_shows_error():
 
 
 def test_inputs_page_expert_mode():
-    at = _run(AppTest.from_function(_page, args=("inputs",), default_timeout=60))
+    at = _run(AppTest.from_function(_page, args=("input_data",), default_timeout=60))
     at.radio[0].set_value("Several experts")
     _run(at)
     assert any("Combined ratings" in m.value for m in at.markdown)
@@ -105,3 +105,37 @@ def test_results_page_expert_disagreement():
     assert any("type-2 levels" in (x.value or "") for x in list(at.warning) + list(at.success))
     text = " ".join(m.value for m in at.markdown)
     assert "Invasion history elsewhere" in text
+
+
+def test_wra_page_scores_answers():
+    at = AppTest.from_function(_page, args=("weed_risk_assessment",), default_timeout=60)
+    at.session_state["wra_5.01"] = "Yes"      # aquatic: +5
+    at.session_state["wra_4.04"] = "No"       # palatable: -1
+    _run(at)
+    text = " ".join(m.value for m in at.markdown)
+    assert "Provisional score 4 (evaluate so far)" in text
+    assert any(m.label == "Score" and m.value == "4" for m in at.metric)
+
+
+def test_results_page_offers_climate_check():
+    at = AppTest.from_function(_page, args=("results",), default_timeout=60)
+    at.session_state.user_inputs = dict(INPUTS)
+    at.session_state.results = assess(*INPUTS.values(), model="II")
+    at.session_state.species = "Lantana camara"
+    _run(at)
+    assert any("Climate match with Sri Lanka" in m.value for m in at.markdown)
+    assert any(b.label.startswith("Check the climate match") for b in at.button)
+
+
+def test_results_page_draws_climate_result():
+    from invasive_risk import climate
+
+    report = climate.envelope_match([(la / 2, lo / 2) for la in range(10, 40) for lo in range(190, 220)])
+    report.update({"name": {"scientific": "Testus plantus L.", "canonical": "Testus plantus"}, "total": 999})
+    at = AppTest.from_function(_page, args=("results",), default_timeout=60)
+    at.session_state.user_inputs = dict(INPUTS)
+    at.session_state.results = assess(*INPUTS.values(), model="II")
+    at.session_state.species = "Testus plantus"
+    at.session_state["climate::testus plantus"] = (report, None)
+    _run(at)
+    assert any("of Sri Lanka's land" in a.value for a in [*at.warning, *at.info])

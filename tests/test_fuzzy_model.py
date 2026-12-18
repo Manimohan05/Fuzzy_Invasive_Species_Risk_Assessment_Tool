@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import fuzzy_model as fm  # noqa: E402
+from invasive_risk import fuzzy_model as fm  # noqa: E402
 
 
 # --- Definition 2: numerical -> linguistic (paper example q = 0.62) ---------

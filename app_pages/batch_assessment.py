@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from analysis import batch_assess, rows_to_csv, template_csv, validation_report
+from invasive_risk.analysis import batch_assess, rows_to_csv, template_csv, validation_report
 from app_pages.common import goto, page_header
 
 

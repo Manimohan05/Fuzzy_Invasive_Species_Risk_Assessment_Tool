@@ -2,14 +2,15 @@
 
 import streamlit as st
 
-from analysis import rows_to_csv, template_csv
-from app_pages.common import page_header
-from charts import sobol_chart
-from fuzzy_model import MODEL_NAMES
-from research import calibrate, global_sensitivity, model_consistency
+from invasive_risk.analysis import rows_to_csv, template_csv
+from app_pages.common import page_header, show_chart
+from invasive_risk.charts import sobol_chart
+from invasive_risk.fuzzy_model import MODEL_NAMES
+from invasive_risk.research import calibrate, global_sensitivity, model_consistency
 
 
-@st.cache_data(show_spinner=False)
+# Persisted to disk: the full scan takes about 15 s and its result only changes with the code
+@st.cache_data(show_spinner=False, persist="disk")
 def _consistency(p, monotone):
     return model_consistency(p, monotone)
 
@@ -97,7 +98,7 @@ def _sobol_tab():
     if rows is None:
         st.info(info)
         return
-    st.altair_chart(sobol_chart(rows, s.dark_mode), use_container_width=True)
+    show_chart(sobol_chart(rows, s.dark_mode))
     st.dataframe([{k: v for k, v in r.items() if k != "key"} for r in rows], hide_index=True, width="stretch")
     st.caption(
         f"{info['runs']:,} model runs. Whole range: SF 1–2,000, ASR 10–10⁷ and VIA 1–1,000 months "

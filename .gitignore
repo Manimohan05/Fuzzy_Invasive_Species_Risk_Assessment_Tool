@@ -1,5 +1,7 @@
 __pycache__/
 .pytest_cache/
+.venv/
+.streamlit/cache/
 
 # Copyrighted / internal documents: do not publish in the public repository
 elsivier-ASOC.pdf

@@ -2,10 +2,10 @@
 
 import streamlit as st
 
-from analysis import paper_agreement
+from invasive_risk.analysis import paper_agreement
 from app_pages.common import goto, page_header
-from fuzzy_model import LABELS
-from paper_data import EXISTING_DETAILS_DATA
+from invasive_risk.fuzzy_model import LABELS
+from invasive_risk.paper_data import EXISTING_DETAILS_DATA
 
 
 def render():

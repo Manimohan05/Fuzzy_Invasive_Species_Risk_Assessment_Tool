@@ -7,7 +7,7 @@ import csv
 import io
 import itertools
 
-from fuzzy_model import (
+from .fuzzy_model import (
     DEFAULT_HAMACHER_P,
     LABEL_INDEX,
     LABELS,

@@ -4,8 +4,8 @@ from datetime import date
 
 from fpdf import FPDF
 
-from analysis import INPUT_KEYS, INPUT_NAMES, NUMERIC_KEYS, monotone_note
-from fuzzy_model import MODEL_NAMES
+from .analysis import INPUT_KEYS, INPUT_NAMES, NUMERIC_KEYS, monotone_note
+from .fuzzy_model import MODEL_NAMES
 
 # Core PDF fonts only cover Latin-1, so map the few other characters we use.
 _REPLACE = {

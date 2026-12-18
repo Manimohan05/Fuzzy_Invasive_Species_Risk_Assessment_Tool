@@ -2,8 +2,8 @@
 
 import streamlit as st
 
-from analysis import INPUT_KEYS, LINGUISTIC_KEYS, NUMERIC_KEYS, NUMERIC_LIMITS, central_label, parse_label
-from fuzzy_model import DEFAULT_HAMACHER_P, LABEL_INDEX, LABELS, MODEL_NAMES, assess, combine_experts
+from invasive_risk.analysis import INPUT_KEYS, LINGUISTIC_KEYS, NUMERIC_KEYS, NUMERIC_LIMITS, central_label, parse_label
+from invasive_risk.fuzzy_model import DEFAULT_HAMACHER_P, LABEL_INDEX, LABELS, MODEL_NAMES, assess, combine_experts
 
 # Filled by the main script with the st.Page objects, keyed by short name
 PAGES = {}
@@ -149,6 +149,16 @@ def risk_badge_html(risk, caption=""):
             f'<div class="risk-card-level">{risk}</div>'
             f'<div class="risk-card-meaning">{RISK_MEANINGS[idx]}</div>'
             f'<div class="risk-scale">{steps}</div>{cap}</div>')
+
+
+def show_chart(chart, stretch=True):
+    """Draw an Altair chart (or its Vega-Lite spec) without re-validating it.
+
+    st.altair_chart validates the Vega-Lite schema on every rerun (about 0.5 s
+    per chart); the charts are validated once by the tests, so the app skips it.
+    """
+    spec = chart if isinstance(chart, dict) else chart.to_dict(validate=False)
+    st.vega_lite_chart(spec, use_container_width=stretch)
 
 
 def page_header(title, lede="", eyebrow=""):

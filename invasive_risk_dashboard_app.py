@@ -1,7 +1,8 @@
-"""Invasive Species Risk Assessment dashboard (Streamlit entry point).
+"""Invasive alien plant risk assessment: Streamlit entry point.
 
-Pages live in app_pages/, the models in fuzzy_model.py, and the analysis
-helpers in analysis.py.
+Page setup, navigation and the sidebar. The pages are in app_pages/; the
+models and every calculation are in the invasive_risk package, which does not
+depend on Streamlit.
 """
 
 import html
@@ -9,15 +10,34 @@ from pathlib import Path
 
 import streamlit as st
 
-from app_pages import analysis_page, batch, contact, existing, home, inputs, models, results
+from app_pages import (
+    batch_assessment,
+    contact,
+    home,
+    input_data,
+    model_analysis,
+    model_selection,
+    published_results,
+    results,
+    weed_risk_assessment,
+)
 from app_pages.common import PAGES, init_state
-from fuzzy_model import MODEL_NAMES
+from invasive_risk.fuzzy_model import MODEL_NAMES
+
+REPO = "https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool"
 
 st.set_page_config(
-    page_title="Invasive Species Risk Assessment",
+    page_title="Invasive Plant Risk Assessment | Fuzzy Linguistic Model",
     layout="wide",
     page_icon=":material/eco:",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",  # open on laptops, collapsed on phones
+    menu_items={
+        "Get help": f"{REPO}#readme",
+        "Report a bug": f"{REPO}/issues",
+        "About": "Risk assessment of invasive alien plant species in Sri Lanka with the fuzzy "
+                 "linguistic models of Peiris, Chakraverty, Perera and Ranwala (Applied Soft "
+                 "Computing 59, 2017).",
+    },
 )
 
 # Styles live in assets/styles.css (light theme variables, cards, risk badges)
@@ -35,19 +55,24 @@ if st.session_state.dark_mode:
 # Back button works and pages can be bookmarked or linked.
 PAGES.update({
     "home": st.Page(home.render, title="Home", icon=":material/home:", url_path="home", default=True),
-    "models": st.Page(models.render, title="Model selection", icon=":material/tune:", url_path="models"),
-    "inputs": st.Page(inputs.render, title="Input data", icon=":material/edit_note:", url_path="inputs"),
+    "models": st.Page(model_selection.render, title="Model selection", icon=":material/tune:",
+                      url_path="model-selection"),
+    "inputs": st.Page(input_data.render, title="Input data", icon=":material/edit_note:", url_path="input-data"),
     "results": st.Page(results.render, title="Results", icon=":material/analytics:", url_path="results"),
-    "batch": st.Page(batch.render, title="Batch assessment", icon=":material/table_view:", url_path="batch"),
-    "analysis": st.Page(analysis_page.render, title="Model analysis", icon=":material/science:",
-                        url_path="analysis"),
-    "existing": st.Page(existing.render, title="Published results", icon=":material/menu_book:", url_path="existing"),
+    "batch": st.Page(batch_assessment.render, title="Batch assessment", icon=":material/table_view:",
+                     url_path="batch-assessment"),
+    "wra": st.Page(weed_risk_assessment.render, title="Weed risk assessment", icon=":material/checklist:",
+                   url_path="weed-risk-assessment"),
+    "analysis": st.Page(model_analysis.render, title="Model analysis", icon=":material/science:",
+                        url_path="model-analysis"),
+    "existing": st.Page(published_results.render, title="Published results", icon=":material/menu_book:",
+                        url_path="published-results"),
     "contact": st.Page(contact.render, title="Contact", icon=":material/mail:", url_path="contact"),
 })
 pg = st.navigation(
     {
         "Assess": [PAGES["home"], PAGES["models"], PAGES["inputs"], PAGES["results"]],
-        "More": [PAGES["batch"], PAGES["analysis"], PAGES["existing"], PAGES["contact"]],
+        "More": [PAGES["batch"], PAGES["wra"], PAGES["analysis"], PAGES["existing"], PAGES["contact"]],
     },
     position="sidebar",
 )
@@ -75,9 +100,9 @@ with st.sidebar:
 
     st.divider()
     st.markdown('<div class="sidebar-label">Resources</div>', unsafe_allow_html=True)
-    st.markdown("""
+    st.markdown(f"""
     - [Research paper (ResearchGate)](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
-    - [Source code (GitHub)](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool)
+    - [Source code (GitHub)]({REPO})
     """)
     st.markdown("""
     <div class="sidebar-footer">

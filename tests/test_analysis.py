@@ -7,8 +7,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import analysis as an  # noqa: E402
-from fuzzy_model import LABELS  # noqa: E402
+from invasive_risk import analysis as an  # noqa: E402
+from invasive_risk.fuzzy_model import LABELS  # noqa: E402
 
 INPUTS = {"sf": 100.0, "asr": 10000.0, "via": 12.0, "ldd": 3.0,
           "vrs": "Medium", "sgr": "Medium", "ha": "High", "nmd": "Medium"}
@@ -75,7 +75,7 @@ def test_batch_accepts_bom_case_and_abbreviations():
 
 
 def test_markdown_report_contains_result():
-    from fuzzy_model import assess
+    from invasive_risk.fuzzy_model import assess
     r = assess(*(INPUTS[k] for k in an.INPUT_KEYS), model="II")
     md = an.markdown_report(INPUTS, r, "Test plant")
     assert "Test plant" in md and r["risk"] in md and "Dispersal sub-model" in md

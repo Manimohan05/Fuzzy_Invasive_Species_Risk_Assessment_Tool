@@ -3,7 +3,7 @@
 import streamlit as st
 
 from app_pages.common import RISK_COLORS, RISK_MEANINGS, goto
-from fuzzy_model import LABELS
+from invasive_risk.fuzzy_model import LABELS
 
 PAPER_URL = ("https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_"
              "Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species")
@@ -14,17 +14,19 @@ def _risk_scale_table():
         f'<tr><td><span class="scale-dot" style="background:{RISK_COLORS[i]}"></span>{lab}</td>'
         f'<td>{RISK_MEANINGS[i]}</td></tr>'
         for i, lab in enumerate(LABELS))
-    return f'<table class="plain-table"><tr><th>Level</th><th>Meaning</th></tr>{rows}</table>'
+    return (f'<div class="plain-table-wrap"><table class="plain-table"><tr><th>Level</th>'
+            f'<th>Meaning</th></tr>{rows}</table></div>')
 
 
 def render():
-    st.markdown("""
+    lede = ("Estimate how likely an introduced plant species is to become invasive, from its dispersal "
+            "traits and expert ratings, using the fuzzy linguistic models of Peiris, Chakraverty, Perera "
+            "and Ranwala (<i>Applied Soft Computing</i>, 2017).")
+    st.markdown(f"""
     <div class="page-header">
       <div class="eyebrow">Fuzzy linguistic risk assessment</div>
       <h1>Invasive alien plant species risk</h1>
-      <p class="lede">Estimate how likely an introduced plant species is to become invasive, from
-      its dispersal traits and expert ratings, using the fuzzy linguistic models of
-      Peiris, Chakraverty, Perera and Ranwala (<i>Applied Soft Computing</i>, 2017).</p>
+      <p class="lede">{lede}</p>
     </div>
     """, unsafe_allow_html=True)
 

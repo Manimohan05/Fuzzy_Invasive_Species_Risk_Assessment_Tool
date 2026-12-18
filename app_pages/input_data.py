@@ -2,15 +2,15 @@
 
 import streamlit as st
 
-from analysis import LINGUISTIC_KEYS, central_label
+from invasive_risk.analysis import LINGUISTIC_KEYS, central_label
 from app_pages.common import (
     DEFAULT_INPUTS,
     combined_expert_labels,
     goto,
     run_assessment,
 )
-from fuzzy_model import DEFAULT_HAMACHER_P, LABELS, MODEL_NAMES
-from guidance import GUIDE_STATUS, LDD_GUIDE, LEVEL_GUIDE, NUMERIC_GUIDE
+from invasive_risk.fuzzy_model import DEFAULT_HAMACHER_P, LABELS, MODEL_NAMES
+from invasive_risk.rating_guide import GUIDE_STATUS, LDD_GUIDE, LEVEL_GUIDE, NUMERIC_GUIDE
 
 FACTOR_LABELS = {
     "vrs": "Vegetative Reproduction Strength (VRS)",
@@ -43,8 +43,8 @@ def _rating_guide():
 
 
 def _single_ratings(prev, ranges):
-    st.caption("Drag the two ends apart if you are unsure: the result page then shows every "
-               "risk level the range can produce.")
+    st.caption(("Drag the two ends apart if you are unsure: the result page then shows every "
+                 "risk level the range can produce."))
     out = {}
     for key in LINGUISTIC_KEYS:
         lo, hi = ranges.get(key, (prev.get(key, "Medium"),) * 2)

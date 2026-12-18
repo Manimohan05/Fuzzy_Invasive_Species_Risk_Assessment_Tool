@@ -7,9 +7,9 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import analysis as an  # noqa: E402
-import fuzzy_model as fm  # noqa: E402
-from paper_data import EXISTING_DETAILS_DATA  # noqa: E402
+from invasive_risk import analysis as an  # noqa: E402
+from invasive_risk import fuzzy_model as fm  # noqa: E402
+from invasive_risk.paper_data import EXISTING_DETAILS_DATA  # noqa: E402
 
 INPUTS = {"sf": 100.0, "asr": 10000.0, "via": 12.0, "ldd": 3.0,
           "vrs": "Medium", "sgr": "Medium", "ha": "High", "nmd": "Medium"}
@@ -129,7 +129,7 @@ def test_batch_bad_nra_is_reported():
 
 # --- Reports and charts -----------------------------------------------------
 def test_pdf_report():
-    from report import pdf_report
+    from invasive_risk.pdf_report import pdf_report
     r = fm.assess(*(INPUTS[k] for k in an.INPUT_KEYS), model="III")
     pdf = pdf_report(INPUTS, r, "Lantana camara — test ≤ →", [("Extra", ["line one"])])
     assert pdf[:5] == b"%PDF-" and len(pdf) > 2000
@@ -138,12 +138,12 @@ def test_pdf_report():
 @pytest.mark.parametrize("factor", ["SF", "ASR", "VIA", "LDD"])
 @pytest.mark.parametrize("dark", [False, True])
 def test_membership_chart_builds(factor, dark):
-    from charts import membership_chart
+    from invasive_risk.charts import membership_chart
     spec = membership_chart(factor, {"SF": 150, "ASR": 15000, "VIA": 100, "LDD": 3}[factor], "II", dark).to_dict()
     assert spec["layer"]
 
 
 def test_guidance_covers_every_level():
-    from guidance import LEVEL_GUIDE
+    from invasive_risk.rating_guide import LEVEL_GUIDE
     for key in an.LINGUISTIC_KEYS:
         assert list(LEVEL_GUIDE[key]["levels"]) == fm.LABELS

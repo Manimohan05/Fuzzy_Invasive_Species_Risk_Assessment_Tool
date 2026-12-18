@@ -19,8 +19,8 @@ import itertools
 import math
 import random
 
-from analysis import INPUT_NAMES, LINGUISTIC_KEYS, _read_batch, agreement, run, weighted_kappa
-from fuzzy_model import (
+from .analysis import INPUT_NAMES, LINGUISTIC_KEYS, _read_batch, agreement, run, weighted_kappa
+from .fuzzy_model import (
     DEFAULT_HAMACHER_P,
     LINGUISTIC_TFS,
     LABEL_INDEX,

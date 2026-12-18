@@ -4,7 +4,7 @@ import math
 
 import altair as alt
 
-from fuzzy_model import CATEGORY_EXPONENTS, ua_sf, ub_asr, uc_via, ud_ldd
+from .fuzzy_model import CATEGORY_EXPONENTS, ua_sf, ub_asr, uc_via, ud_ldd
 
 # Validated categorical slots 1-2 (light / dark steps) and text inks
 _THEME = {
@@ -130,3 +130,34 @@ def sobol_chart(rows, dark=False):
     )
     ci = base.mark_rule(color=th["text"], strokeWidth=1.5).encode(x="lo:Q", x2="hi:Q")
     return (bars + ci).properties(height=36 * len(data), background="transparent").configure_view(stroke=None)
+
+
+# One hue, light to dark for more climate variables inside the species' range;
+# on the dark surface the order of lightness is reversed.
+_SEQ = {
+    False: ["#eef4fb", "#d3e3f6", "#aecbef", "#7fade5", "#4f8bd9", "#2a6bc2", "#174b8c"],
+    True: ["#1b2636", "#1f3550", "#25476f", "#2d5e93", "#3f7bbd", "#6c9fdc", "#a9c9f1"],
+}
+
+
+def climate_map_chart(cells, dark=False):
+    """Sri Lanka's 10' grid cells, shaded by how many of the six climate
+    variables fall inside the species' range (6 = full match)."""
+    th = _THEME[dark]
+    half = 1 / 12
+    data = [{"lon0": c["lon"] - half, "lon1": c["lon"] + half, "lat0": c["lat"] - half,
+             "lat1": c["lat"] + half, "lat": round(c["lat"], 2), "lon": round(c["lon"], 2),
+             "inside": c["inside"]} for c in cells]
+    axis = dict(labelColor=th["muted"], titleColor=th["muted"], grid=False, domain=False, tickCount=4)
+    return alt.Chart(alt.Data(values=data)).mark_rect(stroke=th["surface"], strokeWidth=0.5).encode(
+        x=alt.X("lon0:Q", title="Longitude (°E)", scale=alt.Scale(domain=[79.5, 82.0]), axis=alt.Axis(**axis)),
+        x2="lon1:Q",
+        y=alt.Y("lat0:Q", title="Latitude (°N)", scale=alt.Scale(domain=[5.8, 9.95]), axis=alt.Axis(**axis)),
+        y2="lat1:Q",
+        color=alt.Color("inside:O", scale=alt.Scale(domain=list(range(7)), range=_SEQ[dark]),
+                        legend=alt.Legend(title="Variables inside the species' range", orient="bottom",
+                                          labelColor=th["text"], titleColor=th["muted"], direction="horizontal",
+                                          columns=4, titleLimit=320)),
+        tooltip=[alt.Tooltip("lat:Q", title="Latitude"), alt.Tooltip("lon:Q", title="Longitude"),
+                 alt.Tooltip("inside:Q", title="Variables inside (of 6)")],
+    ).properties(width=260, height=420, background="transparent").configure_view(stroke=None)

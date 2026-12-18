@@ -226,7 +226,8 @@ If you use this tool, please cite the paper:
   journal = {Applied Soft Computing},
   volume  = {59},
   pages   = {326--339},
-  year    = {2017}
+  year    = {2017},
+  doi     = {10.1016/j.asoc.2017.06.006}
 }
 ```
 

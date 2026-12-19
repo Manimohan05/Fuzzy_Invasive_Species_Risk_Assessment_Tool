@@ -1,7 +1,11 @@
 """Model analysis page: consistency check, global sensitivity, calibration."""
 
+import hashlib
+from pathlib import Path
+
 import streamlit as st
 
+from invasive_risk import fuzzy_model, research
 from invasive_risk.analysis import rows_to_csv, template_csv
 from app_pages.common import page_header, show_chart
 from invasive_risk.charts import sobol_chart
@@ -9,9 +13,13 @@ from invasive_risk.fuzzy_model import MODEL_NAMES
 from invasive_risk.research import calibrate, global_sensitivity, model_consistency
 
 
+# Changes whenever the calculations do, so results saved on disk by an older version are not reused
+CODE_VERSION = hashlib.md5(b"".join(Path(m.__file__).read_bytes() for m in (fuzzy_model, research))).hexdigest()
+
+
 # Persisted to disk: the full scan takes about 15 s and its result only changes with the code
 @st.cache_data(show_spinner=False, persist="disk")
-def _consistency(p, monotone):
+def _consistency(p, monotone, code_version):
     return model_consistency(p, monotone)
 
 
@@ -31,7 +39,7 @@ def _consistency_tab():
     monotone = st.toggle("Apply the monotone correction", value=False, key="an_mono",
                          help="Off: the paper's model as published. On: with the correction described below.")
     with st.spinner("Checking every combination…"):
-        res = _consistency(float(s.hamacher_p), monotone)
+        res = _consistency(float(s.hamacher_p), monotone, CODE_VERSION)
 
     st.markdown("### Dispersal sub-model")
     st.caption(f"Each trait raised one grid step while the other three take every grid value "

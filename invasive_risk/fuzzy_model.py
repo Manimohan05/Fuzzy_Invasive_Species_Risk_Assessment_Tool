@@ -279,7 +279,18 @@ def _convex_combination(idxs, weights):
 
 
 def lowa(labels, quantifier="Mean"):
-    """LOWA operator (Definition 3) guided by a fuzzy linguistic quantifier."""
+    """LOWA operator (Definition 3) guided by a fuzzy linguistic quantifier.
+
+    Interpretation: "Mean" is the plain average of the label indices, rounded
+    once. The paper calls it "a pure averaging quantifier" (Eq. 20), and its
+    Model I results (Tables 3 and 4) fit that reading for all 37 species. The
+    pairwise recursion, which rounds at every step, fits only 24 of them: no
+    ratings at all give the published results for the other 13. The other
+    quantifiers use the recursion, as in the paper's worked examples.
+    See tests/test_paper_reproduction.py.
+    """
+    if QUANTIFIERS[quantifier] is None:
+        return LABELS[round_half_up(sum(LABEL_INDEX[l] for l in labels) / len(labels))]
     idxs = sorted((LABEL_INDEX[l] for l in labels), reverse=True)
     weights = quantifier_weights(len(idxs), quantifier)
     return LABELS[_convex_combination(idxs, weights)]

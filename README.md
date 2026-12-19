@@ -53,7 +53,7 @@ An assessment takes three steps: choose a model, enter the traits, and read the 
 | Batch assessment | `/batch-assessment` | Assess a CSV of species, and check the results against known risk levels |
 | Weed risk assessment | `/weed-risk-assessment` | The Australian Weed Risk Assessment, as an independent benchmark |
 | Model analysis | `/model-analysis` | Consistency check, global sensitivity and calibration of the model |
-| Published results | `/published-results` | The results reported in the paper |
+| Published results | `/published-results` | The results reported in the paper, how well this tool reproduces them, and a test on 147 other plants |
 | Contact | `/contact` | Builds a pre-filled GitHub issue (there is no mail server) |
 
 Each result has a shareable link, such as `/results?sf=100&asr=10000&via=12&ldd=3&vrs=Medium&sgr=Medium&ha=High&nmd=Medium&model=II`, that reopens it. You can download the result as a PDF report, a Markdown report or a CSV row.
@@ -105,15 +105,58 @@ Where the paper is ambiguous, the tool makes these choices. They are also commen
 - **Hamacher parameter p (Eq. 10).** The paper does not give its value. The default is 0.5, and it can be changed under Advanced settings on the input page.
 - **Dispersal categories (Section 4.2).** Category II is a subset of Category I, so it is tested first. Where Categories I and III overlap (100 ≤ SF ≤ 200 with ASR ≥ 100,000), Category I is used.
 - **Model II quantifier cases (Section 6.3).** As printed, every input that meets Case II also meets Case I, so Case II could never apply. Cases II and III are therefore tested before Case I.
+- **The "Mean" quantifier (Eq. 20).** "Mean" is the plain average of the label indices, rounded once. The paper calls it "a pure averaging quantifier", and this is the reading its Model I tables fit (see [Comparison with the paper](#comparison-with-the-paper)). The other quantifiers use the pairwise recursion of Definition 3, as in the paper's worked examples.
 - **Model III similarity test (Definition 5).** The definition prints |ind(Iᵢ) − ind(Iⱼ)| < α. Table 8 is only reproduced with ≤, so ≤ is used.
-- **The paper's tables.** The paper does not publish each species' VRS, SGR, HA and NMD ratings, so its Tables 3 and 6 cannot be recomputed. The Published results page reproduces the reported results instead: Model II matched the NRA for 25 of the 27 test species and for 8 of the 10 validation species, and was within one level for all of them. The quadratic weighted kappa against the NRA is 0.91 for the test species and 0.84 for the validation species.
+- **The paper's agreement with the NRA.** Model II matched the NRA for 25 of the 27 test species and for 8 of the 10 validation species, and was within one level for all of them. The quadratic weighted kappa against the NRA is 0.91 for the test species and 0.84 for the validation species.
+
+## Comparison with the paper
+
+The paper gives six model results for each of its 37 species (Tables 3, 4, 6, 7, 9 and 10) and their dispersal levels (Tables 1 and 2), but not their VRS, SGR, HA and NMD ratings. `paper_fit()` in `invasive_risk/evaluation.py` therefore tries every possible set of ratings for each species and checks whether one gives the published results.
+
+| Published results | Species reproduced |
+|---|---|
+| Model I, all three quantifiers | 37 of 37 |
+| Model II | 37 of 37 |
+| Model III, both quantifiers | 36 of 37 |
+| Models I and II with one set of ratings | 32 of 37 |
+| All three models with one set of ratings | 21 of 37 |
+
+At best, 205 of the 222 published results are reproduced. A fit shows that the tool and the paper are consistent; it does not recover the real ratings.
+
+- **Models I and III overlap.** With the formulas as printed, Model I (Mean) and Model III (At least half) give the same level for all 16,807 possible inputs. The paper's tables differ between them for 14 species, so those tables cannot both follow the printed formulas from the same ratings.
+- **The companion paper agrees.** For 25 of the 26 species that also appear in the [companion paper](#beyond-the-paper), one set of traits gives both of its dispersal scores and the dispersal level in the main paper. The exception is *Alternanthera philoxeroides*.
+
+### Test on other plants
+
+`data/new_plants.csv` holds 147 plants that are not in the paper, 67 of them recorded as weeds elsewhere. Their inputs were approximated from the yes/no answers in published Hawaii-Pacific weed risk assessments (Plant Pono), by rules fixed before the results were seen. The AUC is the chance that a weed is rated above a non-weed (0.5 is chance, 1 is perfect).
+
+| Method | AUC | 95% interval |
+|---|---|---|
+| Model I | 0.70 | 0.62 to 0.77 |
+| Model II | 0.64 | 0.56 to 0.72 |
+| Model III | 0.70 | 0.62 to 0.77 |
+| Dispersal only, companion paper | 0.72 | 0.63 to 0.81 |
+| Simple count of the same "yes" answers | 0.82 | 0.75 to 0.88 |
+
+The separation is moderate, and a simple count of the answers does better than the models, which suggests that the weights and categories need recalibrating on more species. (The count needs the original answers, so it is not recomputed by the tests.) The inputs are rough (seeds per fruit is not in the assessments and was set to 50), so real measurements could give different figures.
+
+| Answer in the assessment | Input |
+|---|---|
+| 8.01 prolific seed production: yes, no, unknown | ASR 10,000, 500, 2,000 |
+| 8.02 persistent propagule bank: yes, no, unknown | VIA 24, 6, 12 months |
+| 7.04 to 7.08 wind, water, bird, animal and gut dispersal | LDD 2 for each yes |
+| 6.06 vegetative reproduction: yes, no, unknown | VRS High, Very Low, Medium |
+| 6.02 viable seed and 6.04 self-compatible: both yes; 6.02 no; otherwise | SGR High, Unlikely, Medium |
+| 7.01 to 7.03 spread by people: 0, 1, 2, 3 yes | HA Very Low, Medium, High, Very High |
+| 8.04 benefits from disturbance: yes, no, unknown | NMD High, Low, Medium |
+| 3.02 to 3.04 weed elsewhere: any yes, all no | Weed, not a weed (otherwise left out) |
 
 ## Research findings
 
 The consistency check on the Model analysis page shows that the published model is **not monotone**: a higher trait can give a lower risk.
 
 1. **Dispersal categories.** Each category raises the membership functions to a different power, and the categories switch at fixed thresholds. Crossing a threshold can lower the dispersal level sharply. For example, SF 200 → 201 (with ASR 10, VIA 120, LDD 0) lowers it from High to Unlikely, and VIA 120 → 121 lowers it from Medium to Unlikely. On the scan grid, the dispersal score falls at 936 SF steps, 828 ASR steps and 462 VIA steps. LDD never lowers it.
-2. **Model II quantifier switch.** Raising DIS or VRS by one level lowers the risk in 3,168 of 72,030 cases, by up to two levels. Models I and III are monotone.
+2. **Model II quantifier switch.** Raising DIS or VRS by one level lowers the risk in 3,368 of 72,030 cases, by up to two levels. Models I and III are monotone.
 
 **Optional monotone correction** (Input data → Advanced settings). The corrected result is the highest risk the model gives for any inputs at or below yours. It only ever raises a result, which is the precautionary choice, and it leaves already-consistent results unchanged. With the correction, the check finds no falls.
 
@@ -127,6 +170,7 @@ These additions are labelled as extensions wherever they appear in the app. None
 - **2-tuple value:** the result as a level plus an offset from −0.5 to +0.5, such as *High (−0.38)*, to tell borderline results apart.
 
 **Further evidence (on the results page; does not change the risk level)**
+- **Second opinion on dispersal:** the dispersal model from the same authors' companion paper (*Annals of Fuzzy Mathematics and Informatics* 13(3), 393–401, 2017). It adds the four traits up with importance weights, so one extreme trait cannot decide the result alone.
 - **Invasion history elsewhere:** in how many countries the species is recorded as introduced and as invasive, from the GRIIS country checklists on GBIF.
 - **Climate match with Sri Lanka:** the share of Sri Lanka's land whose climate falls inside the range of climates where the species is recorded. It uses GBIF records outside Sri Lanka, six WorldClim 2.1 variables at 10′ resolution, and a BIOCLIM envelope from the 1st to the 99th percentile. Pantropical invaders such as *Lantana camara* match 69–79% of Sri Lanka; temperate species such as *Ulex europaeus* match 0%.
 - **What could lower the risk:** the smallest reduction in human activity and disturbance (the factors managers can control) that reaches each lower level.
@@ -180,7 +224,10 @@ invasive_risk/                    The models and all calculations
     pdf_report.py                 PDF report
     charts.py                     Membership, Sobol and climate-map charts (Altair)
     rating_guide.py               Draft rating guide
-    paper_data.py                 Results reported in the paper (Tables 6 and 7)
+    paper_data.py                 Every result reported in the paper
+    companion_dispersal.py        Dispersal model from the authors' companion paper
+    evaluation.py                 Comparison with the paper, and the test on other plants
+data/new_plants.csv               147 plants that are not in the paper, for testing
 data/climate_10m.npz              WorldClim 2.1 variables on 10' land cells (5 MB)
 tools/build_climate.py            Rebuilds data/climate_10m.npz from the WorldClim files
 assets/                           Stylesheets (light theme, dark mode, responsive layout)
@@ -197,6 +244,7 @@ python -m pytest tests
 
 The tests cover:
 - the paper's worked examples: Definition 2 with q = 0.62, *Annona glabra* under Model I, *Clidemia hirta* under Models II and III, and Table 8's order-inducing values
+- every result published in the paper and its companion paper
 - the extensions, the reports and the charts
 - the Weed Risk Assessment scoring, checked against one published assessment for each combination of the climate answers
 - the climate match, with simulated GBIF responses

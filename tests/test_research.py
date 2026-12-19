@@ -37,7 +37,7 @@ def test_paper_dispersal_falls_across_via_120():
 def test_paper_model2_falls_when_dis_rises():
     base = ("Very High", "Unlikely", "Unlikely", "Unlikely")
     assert aggregate("Unlikely", *base, model="II")["risk"] == "Medium"
-    assert aggregate("Very Low", *base, model="II")["risk"] == "Very Low"
+    assert aggregate("Very Low", *base, model="II")["risk"] == "Low"
 
 
 def test_consistency_counts_paper_model():

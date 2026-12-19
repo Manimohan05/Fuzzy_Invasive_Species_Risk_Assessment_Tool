@@ -39,3 +39,52 @@ EXISTING_DETAILS_DATA = [
     {"Dataset": "Table 7 - Validation", "Category": "Non invasive", "Invasive species": "Hedychium gardnerianum", "Model II": "Low", "NRA": "Low"},
     {"Dataset": "Table 7 - Validation", "Category": "Non invasive", "Invasive species": "Mangifera indica", "Model II": "Low", "NRA": "Medium"},
 ]
+
+# Every result the paper publishes for its 37 species. Per species: name; levels
+# from Table 1 or 2 (dispersal by the sub-model, and by the NRA), Table 3 or 4
+# (Model I with Mean, Most, At least half), Table 6 or 7 (Model II), Table 9 or 10
+# (Model III with Most, At least half) and the overall NRA level; the annual seed
+# rain (Tables 11-13); and the dispersal scores in the companion paper (Chang,
+# Buckley). The first 27 species are the test set, the last 10 the validation set.
+PUBLISHED_COLUMNS = ("Dispersal", "Dispersal (NRA)", "Model I, Mean", "Model I, Most",
+                     "Model I, At least half", "Model II", "Model III, Most",
+                     "Model III, At least half", "NRA")
+PUBLISHED_RESULTS = [
+    ("Alternanthera philoxeroides", "L L M M VH H H H H", 2000, (23, 37)),
+    ("Clidemia hirta", "H H H M H H M M H", 1000000, (69, 73)),
+    ("Miconia calvescens", "EH VH VH H EH H H H H", 15000, (70, 73)),
+    ("Alstonia macrophylla", "VH M H M VH M M M M", None, (46, 46)),
+    ("Annona glabra", "VL M L L M M L M M", 1000, (35, 38)),
+    ("Clusia rosea", "M M M L M M L M M", 20000, (44, 47)),
+    ("Dillenia suffructicosa", "VL M L VL H M M M M", 1000, (34, 37)),
+    ("Ageratina riparia", "H M H M H M H H M", 100000, (40, 40)),
+    ("Mimosa invisa", "H VH H M H H M M H", 12000, (66, 70)),
+    ("Myroxylon balsamum", "M M M L H M M M M", 20000, (42, 45)),
+    ("Tithonia diversiflora", "L M M L H L M M M", 12000, (27, 27)),
+    ("Mikania micrantha", "H M H H H H H H H", 10000, (40, 40)),
+    ("Prosopis juliflora", "H H H M H H M H H", 100000, (70, 74)),
+    ("Ulex europaeus", "M H M L M M L M M", 20000, (63, 68)),
+    ("Mimosa pigra", "H VH H M H H M M H", 100000, (67, 72)),
+    ("Chromolaena odorata", "H H H M H H M H H", 260000, (64, 68)),
+    ("Parthenium hysterophorus", "H M H M H H H H H", 100000, (41, 41)),
+    ("Lantana camara", "M M M M M M M M M", None, (63, 67)),
+    ("Imperata cylindrica", "H H H H VH H H H VH", 200000, (75, 77)),
+    ("Opuntia stricta", "H VH H M H H M M H", 1000, None),
+    ("Colubrina asiatica", "L M L L M M M M M", 5000, None),
+    ("Pennisetum polystachion", "H M H M H M H H M", 2000, None),
+    ("Sphagneticola trilobata", "L M M L H M M M M", 10000, (41, 44)),
+    ("Ziziphus mauritiana", "VL L L VL M L L L L", 500, None),
+    ("Eichhornia crassipes", "H VH H M VH H H H H", 100, None),
+    ("Pistia stratiotes", "H M H M VH H H H H", 100, None),
+    ("Leucaena leucocephala", "M M M L H M M M M", 10000, None),
+    ("Austroeupatorium inulifolium", "M M M M H M M M M", None, None),
+    ("Panicum maximum", "L M M L VH H M M H", None, None),
+    ("Cuscuta campestris", "L M M M VH H M H H", None, (41, 44)),
+    ("Pueraria montana", "L L M M VH H H H H", None, (27, 27)),
+    ("Acacia mearnsii", "H H H M H M H M M", None, None),
+    ("Myrica faya", "M L M L H M M M M", None, None),
+    ("Cassia fistula", "L L M L H L M M M", None, (26, 27)),
+    ("Cissus rotundifolia", "L L L L M L M L L", None, (26, 27)),
+    ("Hedychium gardnerianum", "U VL L VL M L L L L", None, (19, 20)),
+    ("Mangifera indica", "VL L L L H L L M M", None, (18, 19)),
+]

@@ -40,7 +40,8 @@ def render():
 
             - Same Table 5 weights, turned into order-inducing values (Table 8)
             - Weighted majority guided linguistic IOWA operator
-            - "At least half" quantifier by default (the paper's preferred choice)
+            - "At least half" quantifier by default (the paper's preferred choice).
+              With it, the result is always the same as Model I's
 
             **Use when:** comparing models. In the paper it rated two
             non-invasive species Medium, where Model II gave Low.

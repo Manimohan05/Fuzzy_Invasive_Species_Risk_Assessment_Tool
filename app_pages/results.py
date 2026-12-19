@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
+from invasive_risk.companion_dispersal import companion_dispersal
 from invasive_risk.analysis import (
     INPUT_NAMES,
     LINGUISTIC_KEYS,
@@ -268,6 +269,24 @@ def _invasion_elsewhere():
                "does not mark the species as invasive, not that it is harmless there.")
 
 
+def _second_dispersal(inputs, res):
+    st.markdown("## Second opinion on dispersal")
+    d = companion_dispersal(inputs["sf"], inputs["asr"], inputs["via"], inputs["ldd"])
+    st.caption("The same authors published another dispersal model (Annals of Fuzzy Mathematics and "
+               "Informatics, 2017). It adds the four traits up with importance weights, so one extreme "
+               "trait cannot decide the result alone. It does not change the risk level.")
+    main = res["dispersal"]
+    rows = [{"Dispersal model": "This paper (used for the risk level)", "Score (0 to 100)": round(100 * main["score"]),
+             "Level": main["label"]}]
+    rows += [{"Dispersal model": f"Companion paper, {m}'s weights", "Score (0 to 100)": round(d["scores"][m]),
+              "Level": d["levels"][m]} for m in d["scores"]]
+    st.dataframe(rows, hide_index=True, width="stretch")
+    gap = max(abs(LABEL_INDEX[lv] - LABEL_INDEX[main["label"]]) for lv in d["levels"].values())
+    if gap >= 2:
+        st.warning("The two dispersal models differ by two levels or more, so the dispersal level is "
+                   "uncertain for this species. Check the four seed traits carefully.")
+
+
 def _management(inputs, res, q3):
     st.markdown("## What could lower the risk")
     opt = management_options(inputs, res["model"], res["hamacher_p"], q3, monotone=st.session_state.monotone)
@@ -393,6 +412,8 @@ def _comparison_and_sensitivity(inputs, res, q3):
     p_used = res["hamacher_p"]
     st.markdown("## All models on these inputs")
     st.dataframe(compare_models(inputs, p_used, monotone=st.session_state.monotone), hide_index=True, width="stretch")
+    st.caption("Model I and Model III with the At least half quantifier always give the same level, so their "
+               "agreement is not extra evidence.")
 
     st.markdown("## Sensitivity analysis")
     stab = stability(inputs, res["model"], p_used, q3, monotone=st.session_state.monotone)
@@ -495,6 +516,7 @@ def render():
     st.markdown("## Interpretation and recommended actions")
     _recommendations(LABEL_INDEX[risk])
     _management(inputs, res, q3)
+    _second_dispersal(inputs, res)
     _invasion_elsewhere()
     climate_section(s.species)
     _calculation(res, inputs)

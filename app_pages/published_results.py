@@ -105,7 +105,7 @@ def _recalibration():
 
 
 def render():
-    page_header("Published results",
+    page_header("Published results", eyebrow="Validation", lede=
                 "Model II results and Sri Lanka's National Risk Assessment (NRA) levels, as reported "
                 "in the paper (Tables 6 and 7), and two checks of this tool.")
 

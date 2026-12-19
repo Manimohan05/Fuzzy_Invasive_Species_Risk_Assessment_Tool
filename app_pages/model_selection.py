@@ -51,9 +51,11 @@ def render():
     for col, (key, title, body) in zip(st.columns(3, gap="large"), MODEL_CARDS):
         with col:
             tag = '<span class="tag">Recommended</span>' if key == "II" else ""
-            with st.container(border=True):
-                st.markdown(f'<div class="model-title">{title}{tag}</div>', unsafe_allow_html=True)
-                st.markdown(body)
+            # Equal-height cards: the text area stretches, so the buttons line up at the bottom
+            with st.container(border=True, key=f"modelcard_{key}"):
+                with st.container(key=f"modelbody_{key}"):
+                    st.markdown(f'<div class="model-title">{title}{tag}</div>', unsafe_allow_html=True)
+                    st.markdown(body)
                 if st.button(f"Use Model {key}", key=f"btn_model{key}", width="stretch",
                              type="primary" if key == "II" else "secondary"):
                     chosen = key

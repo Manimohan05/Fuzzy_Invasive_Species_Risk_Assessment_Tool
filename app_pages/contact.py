@@ -15,7 +15,7 @@ CITATION = ("Peiris, Chakraverty, Perera and Ranwala (2017). Novel fuzzy linguis
 
 
 def render():
-    page_header("Contact and questions",
+    page_header("Contact and questions", eyebrow="Help", lede=
                 "Questions about the tool, a problem to report, or an idea for collaboration.")
 
     col1, col2 = st.columns(2, gap="large")

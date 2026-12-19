@@ -53,13 +53,14 @@ An assessment takes three steps: choose a model, enter the traits, and read the 
 | Results | `/results` | Risk level, recommended actions, the full calculation, model comparison, sensitivity, downloads |
 | Batch assessment | `/batch-assessment` | Assess a CSV of species, and check the results against known risk levels |
 | Weed risk assessment | `/weed-risk-assessment` | The Australian Weed Risk Assessment, as an independent benchmark |
+| Method and equations | `/method` | Every equation the tool uses, numbered as in the paper, and a worked example on your own inputs that is recomputed independently from the printed equations |
 | Model analysis | `/model-analysis` | Consistency check, global sensitivity and calibration of the model |
 | Published results | `/published-results` | The results reported in the paper, how well this tool reproduces them, and a test on 147 other plants |
 | Contact | `/contact` | Builds a pre-filled GitHub issue (there is no mail server) |
 
 Each result has a shareable link, such as `/results?sf=100&asr=10000&via=12&ldd=3&vrs=Medium&sgr=Medium&ha=High&nmd=Medium&model=II`, that reopens it. You can download the result as a PDF report, a Markdown report or a CSV row.
 
-The layout adapts to phones, tablets and laptops, and there is a dark mode.
+The layout uses the full width of the window (up to 1,600 px), adapts to phones, tablets and laptops, and has a dark mode.
 
 ## The model
 
@@ -220,7 +221,7 @@ invasive_risk_dashboard_app.py    Entry point: page setup, navigation, sidebar
 app_pages/                        One module per page
     common.py                     Shared state, shareable links, result card, chart helper
     home.py, model_selection.py, input_data.py, results.py, batch_assessment.py,
-    weed_risk_assessment.py, model_analysis.py, published_results.py, contact.py
+    weed_risk_assessment.py, method.py, model_analysis.py, published_results.py, contact.py
     climate_section.py            Climate match section (results and WRA pages)
 invasive_risk/                    The models and all calculations
     fuzzy_model.py                Models I, II and III, dispersal sub-model, 2-tuple, experts

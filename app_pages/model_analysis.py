@@ -161,7 +161,7 @@ def _calibration_tab():
 
 
 def render():
-    page_header("Model analysis",
+    page_header("Model analysis", eyebrow="Analysis", lede=
                 "Research tools for the model itself: is it consistent, which inputs drive it, and do "
                 "the experts' weights fit known assessments? These are extensions, not in the paper.")
     t1, t2, t3 = st.tabs(["Consistency check", "Global sensitivity", "Calibration"])

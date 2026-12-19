@@ -32,7 +32,7 @@ def _validation(text, p, monotone):
 
 
 def render():
-    page_header("Batch assessment",
+    page_header("Batch assessment", eyebrow="Many species at once", lede=
                 "Upload a CSV file with one species per row. Every row is assessed with Models I, II "
                 "and III, and the results can be downloaded as a CSV file. Add an optional "
                 "<code>nra</code> column with each species' known risk level to check how well the "

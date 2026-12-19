@@ -15,6 +15,7 @@ from app_pages import (
     contact,
     home,
     input_data,
+    method,
     model_analysis,
     model_selection,
     published_results,
@@ -65,6 +66,8 @@ PAGES.update({
                    url_path="weed-risk-assessment"),
     "analysis": st.Page(model_analysis.render, title="Model analysis", icon=":material/science:",
                         url_path="model-analysis"),
+    "method": st.Page(method.render, title="Method and equations", icon=":material/functions:",
+                      url_path="method"),
     "existing": st.Page(published_results.render, title="Published results", icon=":material/menu_book:",
                         url_path="published-results"),
     "contact": st.Page(contact.render, title="Contact", icon=":material/mail:", url_path="contact"),
@@ -72,7 +75,8 @@ PAGES.update({
 pg = st.navigation(
     {
         "Assess": [PAGES["home"], PAGES["models"], PAGES["inputs"], PAGES["results"]],
-        "More": [PAGES["batch"], PAGES["wra"], PAGES["analysis"], PAGES["existing"], PAGES["contact"]],
+        "More": [PAGES["batch"], PAGES["wra"], PAGES["method"], PAGES["analysis"], PAGES["existing"],
+                 PAGES["contact"]],
     },
     position="sidebar",
 )

@@ -37,7 +37,8 @@ def test_main_script_renders_home():
 
 
 @pytest.mark.parametrize("name", ["home", "model_selection", "input_data", "results", "batch_assessment",
-                                  "published_results", "contact", "model_analysis", "weed_risk_assessment"])
+                                  "published_results", "contact", "model_analysis", "weed_risk_assessment",
+                                  "method"])
 def test_page_renders_empty_state(name):
     _run(AppTest.from_function(_page, args=(name,), default_timeout=60))
 
@@ -139,3 +140,37 @@ def test_results_page_draws_climate_result():
     at.session_state["climate::testus plantus"] = (report, None)
     _run(at)
     assert any("of Sri Lanka's land" in a.value for a in [*at.warning, *at.info])
+
+
+def test_method_page_checks_its_equations_on_random_inputs():
+    """The worked example recomputes each stage from the printed equations; it must
+    agree with the model for any inputs, in every dispersal category."""
+    import random
+
+    from app_pages.method import _independent_checks
+    from invasive_risk.fuzzy_model import LABELS, assess
+
+    rng = random.Random(7)
+    for _ in range(400):
+        inputs = {"sf": rng.choice([0.5, 50, 150, 200, 201, 600, 1200]) * rng.uniform(0.5, 1.5),
+                  "asr": 10 ** rng.uniform(1, 7.2), "via": rng.uniform(0, 1300), "ldd": rng.uniform(0, 10),
+                  **{k: rng.choice(LABELS) for k in ("vrs", "sgr", "ha", "nmd")}}
+        p = rng.choice([0.0, 0.5, 1.0])
+        runs = {m: assess(*(inputs[k] for k in INPUTS), model=m, p=p) for m in ("I", "II", "III")}
+        failed = [name for name, ok in _independent_checks(inputs, p, runs) if not ok]
+        assert not failed, (inputs, p, failed)
+
+
+def test_method_page_with_own_inputs():
+    def page(inputs):
+        import streamlit as st
+
+        from app_pages.common import init_state
+        init_state()
+        st.session_state.user_inputs = dict(inputs)
+        from app_pages import method
+        method.render()
+
+    at = _run(AppTest.from_function(page, args=(INPUTS,), default_timeout=60))
+    assert any("Check passed" in s.value for s in at.success)
+    assert len(at.latex) > 20

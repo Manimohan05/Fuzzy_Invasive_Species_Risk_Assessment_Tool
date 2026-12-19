@@ -30,7 +30,7 @@ def render():
     </div>
     """, unsafe_allow_html=True)
 
-    c1, c2, c3, _ = st.columns([1.2, 1.2, 1.2, 2.4])
+    c1, c2, c3, c4 = st.columns(4)
     with c1:
         if st.button("Start an assessment", width="stretch", type="primary"):
             goto("models")
@@ -40,6 +40,9 @@ def render():
     with c3:
         if st.button("Published results", width="stretch"):
             goto("existing")
+    with c4:
+        if st.button("Method and equations", width="stretch"):
+            goto("method")
 
     st.markdown("## How it works")
     steps = [

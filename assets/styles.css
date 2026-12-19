@@ -16,8 +16,19 @@
     --danger-bg: #fbf0ef;    --danger-edge: #9b2c2c;
 }
 
+/* ---- Layout -------------------------------------------------------------
+   The content uses the width of the window, up to 1600px on very wide
+   screens, so pages do not sit in a narrow column in the middle. */
+.block-container, [data-testid="stMainBlockContainer"] {
+    max-width: 1600px;
+    padding: 2.5rem 3rem 3rem 3rem;
+}
+/* Markdown tables fill their column, like the other tables */
+[data-testid="stMarkdownContainer"] table { width: 100%; }
+/* Equations: scroll sideways on narrow screens instead of overflowing */
+[data-testid="stMarkdownContainer"] .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+
 /* ---- Typography -------------------------------------------------------- */
-.block-container { max-width: 1120px; padding-top: 2.5rem; }
 
 h1 {
     color: var(--text) !important;
@@ -60,7 +71,7 @@ h3 {
     color: var(--text-secondary);
     font-size: 1.02rem;
     line-height: 1.6;
-    max-width: 760px;
+    max-width: 1100px;
     margin: 0.4rem 0 0 0;
 }
 
@@ -214,6 +225,10 @@ h3 {
 }
 
 /* ---- Model selection ---------------------------------------------------- */
+/* Cards of equal height in a row, with their buttons lined up at the bottom */
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-modelcard_"]) { flex: 1 1 auto; }
+[class*="st-key-modelcard_"] { height: 100%; }
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-modelbody_"]) { flex: 1 1 auto; }
 .model-title { color: var(--text); font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem; }
 .tag {
     display: inline-block;

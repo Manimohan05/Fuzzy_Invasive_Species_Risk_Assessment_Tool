@@ -6,7 +6,8 @@ import pytest
 
 from invasive_risk import fuzzy_model as fm
 from invasive_risk.companion_dispersal import companion_dispersal
-from invasive_risk.evaluation import auc, load_new_plants, new_plant_test, paper_fit
+from invasive_risk.evaluation import (EXPERT_WEIGHTS, auc, fit_weights_auc, load_new_plants, new_plant_test,
+                                      paper_fit)
 from invasive_risk.paper_data import EXISTING_DETAILS_DATA, PUBLISHED_RESULTS
 
 
@@ -117,3 +118,21 @@ def test_new_plants_are_new_and_beat_chance():
     assert result["n"] == len(plants)
     for row in result["summary"]:
         assert 0.55 < row["AUC"] < 0.9
+
+
+def test_graded_result_separates_better_than_levels():
+    aucs = {r["Method"]: r["AUC"] for r in new_plant_test()["summary"]}
+    for m in ("I", "II", "III"):
+        assert aucs[f"Model {m}, graded (2-tuple value)"] > aucs[f"Model {m}"]
+    assert aucs["Model II, monotone correction"] > aucs["Model II"]
+
+
+def test_weight_fit_never_does_worse_than_experts_on_its_own_data():
+    plants = load_new_plants()[:40]
+    from invasive_risk.fuzzy_model import compute_dispersal
+    for p in plants:
+        p["dis"] = compute_dispersal(p["sf"], p["asr"], p["via"], p["ldd"])["label"]
+    w, fitted = fit_weights_auc(plants, "III", sweeps=1)
+    from invasive_risk.evaluation import _graded_scores
+    assert fitted >= auc(_graded_scores(plants, EXPERT_WEIGHTS, "III"), [p["weed"] for p in plants])
+    assert set(w) == set(EXPERT_WEIGHTS)

@@ -1,13 +1,21 @@
 """Published results page: the paper's results, whether the tool reproduces them,
 and how the models do on plants that are not in the paper."""
 
+import hashlib
+from pathlib import Path
+
 import streamlit as st
 
+from invasive_risk import evaluation, fuzzy_model
 from invasive_risk.analysis import paper_agreement
 from app_pages.common import goto, page_header
 from invasive_risk.fuzzy_model import LABELS
-from invasive_risk.evaluation import NEW_PLANTS, new_plant_test, paper_fit
+from invasive_risk.evaluation import NEW_PLANTS, new_plant_test, paper_fit, weight_recalibration_test
 from invasive_risk.paper_data import EXISTING_DETAILS_DATA
+
+# Changes when the model, the test or the data change, so a stale disk-cached result is not reused
+CODE_VERSION = hashlib.md5(b"".join(Path(f).read_bytes() for f in (fuzzy_model.__file__, evaluation.__file__,
+                                                                  NEW_PLANTS))).hexdigest()
 
 
 @st.cache_data(show_spinner=False)
@@ -53,14 +61,47 @@ def _new_plants():
         "recorded as weeds elsewhere. The measure is the AUC: the chance that a weed is rated above a "
         "non-weed. 0.5 is no better than chance, and 1 is perfect.")
     st.dataframe([{**r, "AUC": f"{r['AUC']:.2f}"} for r in t["summary"]], hide_index=True, width="stretch")
-    st.markdown("The models separate the two groups moderately. Use them to support a fuller "
-                "assessment, not to replace one.")
+    st.markdown(
+        "The models separate the two groups moderately. Use them to support a fuller assessment, not to "
+        "replace one. Two changes help:\n\n"
+        "- **Graded result.** The paper rounds to a level at every step, so many plants tie. Keeping the "
+        "value as a number until the end (the 2-tuple value shown on the Results page) separates them better.\n"
+        "- **Monotone correction.** Model II can give a lower risk when a trait rises (see Model analysis). "
+        "Correcting this also improves Model II here.")
+    _recalibration()
     st.caption("Inputs were approximated from yes/no answers in published Hawaii-Pacific weed risk assessments "
                "(Plant Pono, plantpono.org), and seeds per fruit, which they do not give, was set to 50. With real "
                "measurements the figures could differ. The intervals are 95% bootstrap intervals.")
     with open(NEW_PLANTS, "rb") as f:
         st.download_button(f"Download the {t['n']} plants (CSV)", f.read(), file_name="new_plants.csv",
                            mime="text/csv", help="Ready to upload on the Batch assessment page.")
+
+
+@st.cache_data(show_spinner=False, persist="disk")
+def _recalibration_test(version):
+    return weight_recalibration_test("III")
+
+
+def _recalibration():
+    st.markdown("### Can the experts' weights be improved?")
+    st.markdown(
+        "Model III's six importance weights (Table 5) can be refitted to these plants. To keep the test "
+        "fair, the fitted weights are judged only on plants they were not fitted to (5-fold "
+        "cross-validation, repeated three times).")
+    if not st.button("Run the test (about 20 seconds)", key="recalibrate"):
+        return
+    with st.spinner("Fitting the weights…"):
+        t = _recalibration_test(CODE_VERSION)
+    held = t["held_out"]
+    for col, (label, value) in zip(st.columns(3), [
+            ("Experts' weights", f"{t['experts']:.2f}"),
+            ("Fitted, on unseen plants", f"{min(held):.2f} to {max(held):.2f}"),
+            ("Fitted, on the same plants", f"{t['fitted_all']:.2f}")]):
+        col.metric(label, value)
+    st.dataframe(t["weights"], hide_index=True, width="stretch")
+    st.caption("AUC of the graded Model III result. The gain on unseen plants is small, so the experts' "
+               "weights are close to the best these inputs allow. The fitted VRS weight is low because VRS "
+               "was approximated from a single yes/no answer; it should not be used in place of Table 5.")
 
 
 def render():

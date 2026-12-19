@@ -16,6 +16,7 @@ Built with Streamlit. Tested on Python 3.11.
 - [Using the app](#using-the-app)
 - [The model](#the-model)
 - [Implementation notes](#implementation-notes)
+- [Comparison with the paper](#comparison-with-the-paper)
 - [Research findings](#research-findings)
 - [Beyond the paper](#beyond-the-paper)
 - [Using the models in Python](#using-the-models-in-python)
@@ -135,10 +136,18 @@ At best, 205 of the 222 published results are reproduced. A fit shows that the t
 | Model I | 0.70 | 0.62 to 0.77 |
 | Model II | 0.64 | 0.56 to 0.72 |
 | Model III | 0.70 | 0.62 to 0.77 |
+| Model II, monotone correction | 0.68 | 0.60 to 0.76 |
+| Model I, graded (2-tuple value) | 0.73 | 0.65 to 0.81 |
+| Model II, graded (2-tuple value) | 0.71 | 0.62 to 0.79 |
+| Model III, graded (2-tuple value) | 0.73 | 0.65 to 0.81 |
 | Dispersal only, companion paper | 0.72 | 0.63 to 0.81 |
 | Simple count of the same "yes" answers | 0.82 | 0.75 to 0.88 |
 
-The separation is moderate, and a simple count of the answers does better than the models, which suggests that the weights and categories need recalibrating on more species. (The count needs the original answers, so it is not recomputed by the tests.) The inputs are rough (seeds per fruit is not in the assessments and was set to 50), so real measurements could give different figures.
+The separation is moderate, and a simple count of the answers does better than the models.
+
+- **Rounding loses information.** The paper rounds to a level at every step, so many plants tie. Keeping the value as a number until the end (the 2-tuple value) raises the AUC of every model, Model II's most (0.64 to 0.71).
+- **The monotone correction helps Model II** (0.64 to 0.68), as well as removing the cases where a higher trait gives a lower risk.
+- **Refitting the weights helps little.** `weight_recalibration_test()` refits Model III's six importance weights to these plants and judges them on plants they were not fitted to (5-fold cross-validation, three repeats). The AUC of the graded result rises from 0.73 with the experts' weights to 0.74 to 0.76. So the experts' weights are close to the best these inputs allow, and the gap to the simple count comes from turning the answers into the model's inputs. Model II's fitted weights did no better than the experts' on unseen plants. (The count needs the original answers, so it is not recomputed by the tests.) The inputs are rough (seeds per fruit is not in the assessments and was set to 50), so real measurements could give different figures.
 
 | Answer in the assessment | Input |
 |---|---|
@@ -226,7 +235,7 @@ invasive_risk/                    The models and all calculations
     rating_guide.py               Draft rating guide
     paper_data.py                 Every result reported in the paper
     companion_dispersal.py        Dispersal model from the authors' companion paper
-    evaluation.py                 Comparison with the paper, and the test on other plants
+    evaluation.py                 Comparison with the paper, test on other plants, weight refit
 data/new_plants.csv               147 plants that are not in the paper, for testing
 data/climate_10m.npz              WorldClim 2.1 variables on 10' land cells (5 MB)
 tools/build_climate.py            Rebuilds data/climate_10m.npz from the WorldClim files

@@ -254,7 +254,7 @@ def _worked_example():
         r = runs["II"]
         st.markdown("**Model II (LWA)**")
         g = r["main_transformed"]
-        st.latex(r"g=(" + ",\ ".join(rf"\text{{{_SHORT[x]}}}" for x in g) + r")")
+        st.latex(r"g=(" + r",\ ".join(rf"\text{{{_SHORT[x]}}}" for x in g) + r")")
         st.markdown(f"MIS = **{r['main_factors']['MIS']}**. {r['case']}, so the quantifier is "
                     f"**{r['quantifier']}** with weights "
                     f"({', '.join(f'{w:g}' for w in r['quantifier_weights'])}).")

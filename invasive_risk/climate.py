@@ -10,7 +10,7 @@ This answers the climate questions of weed risk assessment (question 2.01 of
 the Australian WRA) and is shown as separate evidence: the paper's model has
 no climate input, and adding one as a factor would need agreed weights.
 
-Data: data/climate_10m.npz, built by tools/build_climate.py from WorldClim 2.1
+Data: data/climate_10m.npz, built by scripts/build_climate.py from WorldClim 2.1
 (Fick & Hijmans 2017, CC BY 4.0). Where the species is recorded:
 GBIF's occurrence density maps (api.gbif.org), which receive only the species
 name and its GBIF key.

@@ -16,7 +16,7 @@ from invasive_risk import weed_risk_assessment as wra  # noqa: E402
 
 # One published HPWRA assessment (plantpono.org) for each combination of the
 # climate answers 2.01 and 2.02: (species, published total, answers)
-with open(os.path.join(ROOT, "tests", "wra_published.json"), encoding="utf-8") as f:
+with open(os.path.join(ROOT, "tests", "fixtures", "wra_published.json"), encoding="utf-8") as f:
     PUBLISHED = json.load(f)
 
 

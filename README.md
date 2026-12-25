@@ -1,8 +1,13 @@
 # Invasive Plant Risk Assessment
 
+[![Open the app](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://fuzzyinvasivespeciesriskassessmenttool.streamlit.app/)
+[![Tests](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool/actions/workflows/tests.yml/badge.svg)](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool/actions/workflows/tests.yml)
+
+**Live app: [fuzzyinvasivespeciesriskassessmenttool.streamlit.app](https://fuzzyinvasivespeciesriskassessmenttool.streamlit.app/)**, free to use in the browser, with nothing to install.
+
 A web application that estimates how likely an introduced plant species is to become invasive in Sri Lanka. It implements the fuzzy linguistic models of:
 
-> Peiris, H.O.W., Chakraverty, S., Perera, S.S.N. and Ranwala, S.M.W. (2017). *Novel fuzzy linguistic based mathematical model to assess risk of invasive alien plant species.* Applied Soft Computing 59, 326–339. [ResearchGate](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
+> Peiris, H.O.W., Chakraverty, S., Perera, S.S.N. and Ranwala, S.M.W. (2017). *Novel fuzzy linguistic based mathematical model to assess risk of invasive alien plant species.* Applied Soft Computing 59, 326–339. [doi:10.1016/j.asoc.2017.06.006](https://doi.org/10.1016/j.asoc.2017.06.006) · [ResearchGate](https://www.researchgate.net/publication/317406162_Novel_Fuzzy_Linguistic_based_Mathematical_model_to_assess_risk_of_Invasive_alien_plant_species)
 
 You enter four measured dispersal traits and four expert ratings. The app gives a risk level on a seven-level scale, from *Unlikely* to *Extremely High*, and shows every step of the calculation.
 
@@ -12,6 +17,7 @@ Built with Streamlit. Tested on Python 3.11.
 
 ## Contents
 
+- [What this project adds to the paper](#what-this-project-adds-to-the-paper)
 - [Quick start](#quick-start)
 - [Using the app](#using-the-app)
 - [The model](#the-model)
@@ -28,6 +34,26 @@ Built with Streamlit. Tested on Python 3.11.
 
 ---
 
+## What this project adds to the paper
+
+The paper describes the models but publishes no software. This project contributes:
+
+1. **A working, open implementation** of all three models (I, II and III) and the dispersal sub-model. It runs in the browser and shows every step of the calculation, and its 156 automated tests run on every push.
+2. **A reproduction audit of the paper.** All 222 published model results for the 37 species were checked, and 205 can be reproduced (see [Comparison with the paper](#comparison-with-the-paper)). The audit also shows that, with the formulas as printed, Model I (Mean) and Model III (At least half) give the same level for all 16,807 possible inputs.
+3. **Explicit resolution of the paper's ambiguities.** These are the missing Hamacher parameter, the overlapping dispersal categories, a Model II case that can never apply as printed, the reading of the "Mean" quantifier, and < versus ≤ in Definition 5. Each choice is documented and tested (see [Implementation notes](#implementation-notes)).
+4. **A finding that the published model is not monotone**, with an optional correction. A higher trait can give a lower risk, through the dispersal-category thresholds and the Model II quantifier switch. The correction removes these cases and only ever raises a result (see [Research findings](#research-findings)).
+5. **A test on 147 plants that are not in the paper**, scored against weed records from elsewhere (AUC 0.64 to 0.70 for the published models; see [Test on other plants](#test-on-other-plants)).
+6. **Graded results improve the ranking.** Keeping the result as a 2-tuple value instead of rounding at every step raises the AUC of every model (Model II from 0.64 to 0.71).
+7. **The experts' weights are close to the best these inputs allow.** Refitting them by cross-validation raises the AUC only from 0.73 to 0.74–0.76.
+8. **Further evidence beside the fuzzy result:**
+   - the authors' companion dispersal model;
+   - invasion history from GRIIS;
+   - a climate match with Sri Lanka;
+   - the Australian Weed Risk Assessment as an independent benchmark. Its scoring rules were reconstructed from published assessments, and give 194 of 196 totals exactly.
+9. **A Method and equations page** that sets out every equation with the paper's numbering. It recomputes your own example independently from the printed equations, and checks the result against the app's.
+
+These are contributions of this implementation; a literature search for comparable tools has not been done.
+
 ## Quick start
 
 ```bash
@@ -39,7 +65,9 @@ pip install -r requirements.txt
 streamlit run invasive_risk_dashboard_app.py
 ```
 
-The app opens at `http://localhost:8501`. To deploy it on Streamlit Community Cloud, see [DEPLOYMENT.md](DEPLOYMENT.md).
+The app opens at `http://localhost:8501`. To deploy it on Streamlit Community Cloud, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+Or use the hosted version: https://fuzzyinvasivespeciesriskassessmenttool.streamlit.app/
 
 ## Using the app
 
@@ -239,9 +267,13 @@ invasive_risk/                    The models and all calculations
     evaluation.py                 Comparison with the paper, test on other plants, weight refit
 data/new_plants.csv               147 plants that are not in the paper, for testing
 data/climate_10m.npz              WorldClim 2.1 variables on 10' land cells (5 MB)
-tools/build_climate.py            Rebuilds data/climate_10m.npz from the WorldClim files
+scripts/build_climate.py          Rebuilds data/climate_10m.npz from the WorldClim files
 assets/                           Stylesheets (light theme, dark mode, responsive layout)
 tests/                            Unit tests and page smoke tests
+    fixtures/wra_published.json   Published Weed Risk Assessments used to check the scoring
+docs/DEPLOYMENT.md                Deploying on Streamlit Community Cloud
+.streamlit/config.toml            Theme and server settings
+requirements.txt                  Dependencies (Streamlit 1.50)
 .github/workflows/tests.yml       Runs the tests on every push and pull request
 ```
 
@@ -293,5 +325,7 @@ Data and methods from other sources:
 - **Climate:** WorldClim 2.1 (Fick and Hijmans 2017, *International Journal of Climatology* 37, 4302–4315), licensed CC BY 4.0. `data/climate_10m.npz` is derived from it.
 - **Species records and checklists:** GBIF.org and the Global Register of Introduced and Invasive Species (GRIIS).
 - **Weed Risk Assessment:** Pheloung, Williams and Halloy (1999), *Journal of Environmental Management* 57, 239–251. Question wording and points are as published by the Hawaii-Pacific Weed Risk Assessment ([plantpono.org](https://plantpono.org)).
+
+The live app is at https://fuzzyinvasivespeciesriskassessmenttool.streamlit.app/.
 
 This project is part of academic research. For licensing and other use, contact the authors through the [GitHub repository](https://github.com/Manimohan05/Fuzzy_Invasive_Species_Risk_Assessment_Tool/issues).

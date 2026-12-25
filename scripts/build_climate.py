@@ -4,7 +4,7 @@ Run once, offline. Download the 10-minute bioclimatic variables from
 https://www.worldclim.org/data/worldclim21.html (wc2.1_10m_bio.zip), unzip
 them, then run:
 
-    python tools/build_climate.py <folder with wc2.1_10m_bio_*.tif>
+    python scripts/build_climate.py <folder with wc2.1_10m_bio_*.tif>
 
 Needs tifffile (pip install tifffile imagecodecs); the app itself only needs
 numpy. WorldClim data: Fick & Hijmans (2017), licence CC BY 4.0.

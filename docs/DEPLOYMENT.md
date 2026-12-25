@@ -36,7 +36,7 @@ The app runs on Streamlit Community Cloud, which is free. Every push to `main` r
 
 ## Behaviour on the server
 
-- **Page addresses:** `/home`, `/model-selection`, `/input-data`, `/results`, `/batch-assessment`, `/weed-risk-assessment`, `/model-analysis`, `/published-results` and `/contact`. A shared result link reopens the result, for example `https://<your-app>.streamlit.app/results?sf=100&asr=10000&...`.
+- **Page addresses:** `/home`, `/model-selection`, `/input-data`, `/results`, `/batch-assessment`, `/weed-risk-assessment`, `/method`, `/model-analysis`, `/published-results` and `/contact`. A shared result link reopens the result, for example `https://<your-app>.streamlit.app/results?sf=100&asr=10000&...`.
 - **Network:** the optional invasion-history and climate lookups call `https://api.gbif.org`, which Streamlit Cloud allows. Without internet access, the rest of the app still works, and the lookups report that GBIF could not be reached.
 - **Caching:**
   - Lookups are cached for a day.
@@ -56,4 +56,5 @@ git push origin main            # Streamlit Cloud redeploys automatically
 | Build fails | `requirements.txt` is in the repository root, and the build log names the missing package |
 | `ModuleNotFoundError: invasive_risk` | The `invasive_risk/` folder, including `__init__.py`, is committed |
 | Climate match says the data file is missing | `data/climate_10m.npz` is committed (it is not covered by `.gitignore`) |
+| A new page appears after a push, but changes to existing pages do not | Streamlit kept the old page modules in memory. Choose *Manage app* → ⋮ → **Reboot app** |
 | Error page with no details | Read the log under *Manage app*, or set `showErrorDetails = "full"` locally |
